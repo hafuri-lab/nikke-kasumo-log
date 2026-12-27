@@ -214,16 +214,37 @@
           </div>
         </div>
 
-        <!-- Box Input -->
+        <!-- Stage / Boss / Box Input -->
         <div class="mb-3">
           <div class="mb-1.5 flex items-center justify-between">
-            <label for="inputBox" class="text-sm font-medium text-slate-300">箱（100箱 ＝ カスモ1個換算）</label>
+            <label for="inputBox" class="text-sm font-medium text-slate-300">ボス・段階・箱（100箱 ＝ カスモ1個）</label>
             <span id="doubleDayBadge" class="hidden rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-xs font-bold text-rose-300">2倍日 (FB)</span>
           </div>
-          <input type="number" id="inputBox" min="0" max="9999" step="1" value="250" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-center text-2xl font-extrabold text-emerald-400 focus:border-emerald-500 focus:outline-none" />
-          <div id="boxQuickGrid" class="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-            <!-- JS populates preset box values -->
+
+          <!-- Remembered Boss / Base Runs / Double toggle -->
+          <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
+            <div id="bossToggleGroup" class="inline-flex rounded-lg border border-slate-700 bg-slate-900/90 p-0.5">
+              <button type="button" data-boss="kraken" class="boss-btn rounded-md px-2.5 py-1 text-xs font-bold transition">クラーケン</button>
+              <button type="button" data-boss="gear" class="boss-btn rounded-md px-2.5 py-1 text-xs font-bold transition">装備系</button>
+            </div>
+            <div id="runsToggleGroup" class="inline-flex items-center rounded-lg border border-slate-700 bg-slate-900/90 p-0.5" title="通常日の挑戦回数（記憶）">
+              <button type="button" data-runs="3" class="runs-btn rounded-md px-2 py-1 text-xs font-bold transition">3回</button>
+              <button type="button" data-runs="4" class="runs-btn rounded-md px-2 py-1 text-xs font-bold transition">4回</button>
+              <button type="button" data-runs="5" class="runs-btn rounded-md px-2 py-1 text-xs font-bold transition">5回</button>
+            </div>
+            <button type="button" id="btnDoubleToggle" class="ml-auto rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 transition">2倍日 (FB)</button>
           </div>
+
+          <!-- Stage 1-9 Quick Selector (remembered) -->
+          <div class="mb-2 flex items-center gap-1.5">
+            <span class="shrink-0 rounded-md bg-slate-800/90 px-1.5 py-1 text-xs font-bold text-slate-300">段階</span>
+            <div id="stageQuickGrid" class="grid flex-1 grid-cols-9 gap-1">
+              <!-- JS populates 1..9 -->
+            </div>
+          </div>
+
+          <input type="number" id="inputBox" min="0" max="9999" step="1" value="150" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-center text-2xl font-extrabold text-emerald-400 focus:border-emerald-500 focus:outline-none" />
+          <div id="stageCalcHint" class="mt-1 text-xs text-slate-400">クラーケン 9段階 × 3回 ＝ 箱150</div>
         </div>
 
         <!-- Memo Input -->
@@ -570,8 +591,20 @@
       'use strict';
 
       const STORAGE_KEY = 'nikke_kasumo_tracker_public_v1';
+      const PREFS_KEY = 'nikke_kasumo_tracker_public_prefs_v1';
       const DOUBLE_BOX_VALUES = new Set([222, 300, 500]);
-      const BOX_PRESETS = [250, 500, 150, 300, 111, 222];
+      const BOX_AVG_MODULES = 1.309037; // 1*0.700963 + 2*0.289037 + 3*0.01
+      const STAGE_TABLE = {
+        1: { box: 20, rate: 0.38 },
+        2: { box: 21, rate: 0.39 },
+        3: { box: 28, rate: 0.49 },
+        4: { box: 29, rate: 0.50 },
+        5: { box: 30, rate: 0.51 },
+        6: { box: 42, rate: 0.62 },
+        7: { box: 45, rate: 0.65 },
+        8: { box: 47, rate: 0.67 },
+        9: { box: 50, rate: 0.69 }
+      };
       const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'];
 
       // 2026 & 2027 Japan National Holidays (grounded from Sheet2)
@@ -595,6 +628,12 @@
 
       // App State
       let records = {};
+      let userPrefs = { boss: 'kraken', stage: 9, baseRuns: 3 };
+      let currentBoss = 'kraken';
+      let currentStage = 9;
+      let currentBaseRuns = 3;
+      let currentIsDouble = false;
+      let currentBoxManual = false;
       let activeTab = 'record';
       let selectedDate = '';
       let viewYear = 2026;
@@ -636,12 +675,18 @@
         return DOUBLE_BOX_VALUES.has(Number(box));
       }
 
+      function isRecordDouble(rec) {
+        if (!rec) return false;
+        if (rec.isDouble !== undefined) return Boolean(rec.isDouble);
+        return isDoubleBox(rec.box);
+      }
+
       // Exact expected daily custom module value from official drop rates:
       // Box avg = 1*0.700963 + 2*0.289037 + 3*0.01 = 1.309037
       // Pre-2026/04/23 (37/run, 58%): 0.58*1.309037 + 0.37 = 1.12924146/run
-      // Post-2026/04/23 Stage 9 (50/run, 69%): 0.69*1.309037 + 0.50 = 1.40323553/run
-      const EXPECTED_PER_RUN_STAGE9 = 0.69 * 1.309037 + 0.50;
-      const EXPECTED_PER_RUN_OLD = 0.58 * 1.309037 + 0.37;
+      // Anomaly Interception Stages 1-9 (Kraken & Gear share identical module drop rates)
+      const EXPECTED_PER_RUN_STAGE9 = 0.69 * BOX_AVG_MODULES + 0.50;
+      const EXPECTED_PER_RUN_OLD = 0.58 * BOX_AVG_MODULES + 0.37;
       const EXPECTED_BY_BOX = {
         111: EXPECTED_PER_RUN_OLD * 3,
         222: EXPECTED_PER_RUN_OLD * 6,
@@ -651,11 +696,51 @@
         500: EXPECTED_PER_RUN_STAGE9 * 10
       };
 
+      function calcStagePerRunExpected(boss, stage) {
+        const info = STAGE_TABLE[stage] || STAGE_TABLE[9];
+        const moduleExp = info.rate * BOX_AVG_MODULES;
+        return boss === 'gear' ? moduleExp : (moduleExp + info.box / 100);
+      }
+
       function calcDailyExpected(box) {
         const b = Number(box) || 0;
         if (b <= 0) return 0;
         if (EXPECTED_BY_BOX[b] !== undefined) return EXPECTED_BY_BOX[b];
         return (b / 50) * EXPECTED_PER_RUN_STAGE9;
+      }
+
+      function calcRecordExpected(rec) {
+        if (!rec) return 0;
+        if (rec.stage && STAGE_TABLE[rec.stage] && rec.runs > 0) {
+          const boss = rec.boss === 'gear' ? 'gear' : 'kraken';
+          return calcStagePerRunExpected(boss, rec.stage) * rec.runs;
+        }
+        return calcDailyExpected(rec.box);
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(PREFS_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              const boss = p.boss === 'gear' ? 'gear' : 'kraken';
+              const stage = STAGE_TABLE[Number(p.stage)] ? Number(p.stage) : 9;
+              const baseRuns = [3, 4, 5].includes(Number(p.baseRuns)) ? Number(p.baseRuns) : 3;
+              userPrefs = { boss, stage, baseRuns };
+            }
+          }
+        } catch (e) {
+          // Ignore storage error
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(userPrefs));
+        } catch (e) {
+          // Ignore storage error
+        }
       }
 
       function formatExpectedHtml(actualAvg, expectedAvg) {
@@ -749,7 +834,7 @@
             const eq = calcEquiv(k, b);
             kasumoSum += k;
             boxSum += b;
-            expSum += calcDailyExpected(b);
+            expSum += calcRecordExpected(rec);
             days += 1;
             if (eq > maxEquiv) {
               maxEquiv = eq;
@@ -785,7 +870,7 @@
           const eq = calcEquiv(k, b);
           kasumoSum += k;
           boxSum += b;
-          expSum += calcDailyExpected(b);
+          expSum += calcRecordExpected(rec);
           days += 1;
           if (eq > maxEquiv) {
             maxEquiv = eq;
@@ -831,30 +916,90 @@
           kGrid.appendChild(btn);
         }
 
-        const bGrid = document.getElementById('boxQuickGrid');
-        bGrid.innerHTML = '';
-        for (const val of BOX_PRESETS) {
+        const sGrid = document.getElementById('stageQuickGrid');
+        sGrid.innerHTML = '';
+        for (let st = 1; st <= 9; st++) {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.dataset.box = String(val);
-          btn.textContent = String(val);
-          const isDbl = isDoubleBox(val);
-          btn.className = `quick-box-btn ${isDbl ? 'double-day border-rose-500/40 text-rose-300' : 'border-emerald-500/30 text-emerald-300'} rounded-lg border bg-slate-800/80 py-1.5 text-sm sm:text-base font-bold hover:bg-slate-700 transition`;
-          bGrid.appendChild(btn);
+          btn.dataset.stage = String(st);
+          btn.textContent = String(st);
+          btn.title = `${st}段階（カスモ ${Math.round(STAGE_TABLE[st].rate * 100)}% / 箱${STAGE_TABLE[st].box}）`;
+          btn.className = 'stage-btn rounded-lg border border-slate-700 bg-slate-800/80 py-1.5 text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-700 transition';
+          sGrid.appendChild(btn);
         }
+      }
+
+      function renderStageControls() {
+        document.querySelectorAll('.boss-btn').forEach(btn => {
+          const active = btn.dataset.boss === currentBoss;
+          btn.className = active
+            ? (currentBoss === 'kraken'
+                ? 'boss-btn rounded-md bg-emerald-500/25 px-2.5 py-1 text-xs font-bold text-emerald-300 transition'
+                : 'boss-btn rounded-md bg-amber-500/25 px-2.5 py-1 text-xs font-bold text-amber-300 transition')
+            : 'boss-btn rounded-md px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-slate-200 transition';
+        });
+
+        document.querySelectorAll('.runs-btn').forEach(btn => {
+          const active = Number(btn.dataset.runs) === currentBaseRuns;
+          btn.className = active
+            ? 'runs-btn rounded-md bg-sky-500/25 px-2 py-1 text-xs font-bold text-sky-300 transition'
+            : 'runs-btn rounded-md px-2 py-1 text-xs font-bold text-slate-400 hover:text-slate-200 transition';
+        });
+
+        const dblBtn = document.getElementById('btnDoubleToggle');
+        if (dblBtn) {
+          dblBtn.className = currentIsDouble
+            ? 'ml-auto rounded-lg border border-rose-500/60 bg-rose-500/25 px-2.5 py-1 text-xs font-bold text-rose-200 transition'
+            : 'ml-auto rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 transition';
+        }
+
+        document.querySelectorAll('.stage-btn').forEach(btn => {
+          const active = Number(btn.dataset.stage) === currentStage;
+          btn.className = active
+            ? 'stage-btn rounded-lg border border-amber-400 bg-amber-500/25 py-1.5 text-xs sm:text-sm font-extrabold text-amber-200 transition'
+            : 'stage-btn rounded-lg border border-slate-700 bg-slate-800/80 py-1.5 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition';
+        });
+      }
+
+      function applyStageConfigToBox() {
+        const runs = currentBaseRuns * (currentIsDouble ? 2 : 1);
+        const info = STAGE_TABLE[currentStage] || STAGE_TABLE[9];
+        const autoBox = currentBoss === 'gear' ? 0 : info.box * runs;
+        document.getElementById('inputBox').value = autoBox;
+        currentBoxManual = false;
+        updateFormPreview();
       }
 
       function updateFormPreview() {
         const k = Math.max(0, parseInt(document.getElementById('inputKasumo').value, 10) || 0);
         const b = Math.max(0, parseInt(document.getElementById('inputBox').value, 10) || 0);
         const eq = calcEquiv(k, b);
+        const runs = currentBaseRuns * (currentIsDouble ? 2 : 1);
+        const bossLabel = currentBoss === 'gear' ? '装備系' : 'クラーケン';
+        const info = STAGE_TABLE[currentStage] || STAGE_TABLE[9];
+
         document.getElementById('previewFormula').textContent = `${k} + (${b} ÷ 100)`;
         document.getElementById('previewEquiv').textContent = eq.toFixed(2);
-        const dayExp = calcDailyExpected(b);
-        document.getElementById('previewExp').innerHTML = b > 0 ? formatExpectedHtml(eq, dayExp) : '期待値 -';
+
+        const dayExp = currentBoxManual
+          ? calcDailyExpected(b)
+          : calcStagePerRunExpected(currentBoss, currentStage) * runs;
+        const hasExp = currentBoxManual ? b > 0 : runs > 0;
+        document.getElementById('previewExp').innerHTML = hasExp ? formatExpectedHtml(eq, dayExp) : '期待値 -';
+
+        const hintEl = document.getElementById('stageCalcHint');
+        if (hintEl) {
+          if (currentBoxManual) {
+            hintEl.textContent = `手動入力（箱${b}）`;
+          } else {
+            const boxDesc = currentBoss === 'gear' ? '箱0' : `箱${info.box * runs}`;
+            hintEl.textContent = `${bossLabel} ${currentStage}段階 × ${runs}回${currentIsDouble ? '(2倍)' : ''} ＝ ${boxDesc}（確率${Math.round(info.rate * 100)}%）`;
+          }
+        }
 
         const dblBadge = document.getElementById('doubleDayBadge');
-        if (isDoubleBox(b)) {
+        const showDbl = currentBoxManual ? isDoubleBox(b) : currentIsDouble;
+        if (showDbl) {
           dblBadge.classList.remove('hidden');
         } else {
           dblBadge.classList.add('hidden');
@@ -863,9 +1008,7 @@
         document.querySelectorAll('.quick-btn').forEach(btn => {
           btn.classList.toggle('active', Number(btn.dataset.kasumo) === k);
         });
-        document.querySelectorAll('.quick-box-btn').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.box) === b);
-        });
+        renderStageControls();
       }
 
       function loadDateIntoForm(dateStr) {
@@ -889,17 +1032,33 @@
           document.getElementById('inputKasumo').value = rec.kasumo;
           document.getElementById('inputBox').value = rec.box;
           document.getElementById('inputMemo').value = rec.memo || '';
+          if (rec.stage && STAGE_TABLE[rec.stage] && rec.runs > 0) {
+            currentBoss = rec.boss === 'gear' ? 'gear' : 'kraken';
+            currentStage = Number(rec.stage);
+            currentIsDouble = Boolean(rec.isDouble);
+            const inferredBase = currentIsDouble ? Math.round(rec.runs / 2) : rec.runs;
+            if ([3, 4, 5].includes(inferredBase)) currentBaseRuns = inferredBase;
+            currentBoxManual = false;
+          } else {
+            currentBoss = userPrefs.boss;
+            currentStage = userPrefs.stage;
+            currentBaseRuns = userPrefs.baseRuns;
+            currentIsDouble = isDoubleBox(rec.box);
+            currentBoxManual = true;
+          }
           badge.textContent = '記録済み';
           badge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-bold text-emerald-300';
           delBtn.classList.remove('hidden');
           delBtn.classList.add('flex');
         } else {
-          // Suggest box value from most recent recorded day (default 250)
-          const sortedDates = Object.keys(records).sort();
-          const lastBox = sortedDates.length > 0 ? records[sortedDates[sortedDates.length - 1]].box : 250;
-          const defaultBox = (lastBox === 500 || lastBox === 250) ? 250 : (lastBox === 300 || lastBox === 150) ? 150 : 250;
+          currentBoss = userPrefs.boss;
+          currentStage = userPrefs.stage;
+          currentBaseRuns = userPrefs.baseRuns;
+          currentIsDouble = false;
+          currentBoxManual = false;
+          const info = STAGE_TABLE[currentStage] || STAGE_TABLE[9];
           document.getElementById('inputKasumo').value = 0;
-          document.getElementById('inputBox').value = defaultBox;
+          document.getElementById('inputBox').value = currentBoss === 'gear' ? 0 : info.box * currentBaseRuns;
           document.getElementById('inputMemo').value = '';
           badge.textContent = '未記録';
           badge.className = 'rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300';
@@ -942,7 +1101,7 @@
           const dayColor = holiday || wd === 0 ? 'text-rose-400' : wd === 6 ? 'text-blue-400' : 'text-slate-200';
           let topHtml = `<div class="flex w-full items-center justify-between">
             <span class="text-sm sm:text-base font-bold ${dayColor}">${day}</span>`;
-          if (rec && isDoubleBox(rec.box)) {
+          if (rec && isRecordDouble(rec)) {
             topHtml += `<span class="h-2.5 w-2.5 rounded-full bg-rose-500" title="2倍日"></span>`;
           }
           topHtml += `</div>`;
@@ -995,7 +1154,7 @@
 
           if (rec) {
             const eq = calcEquiv(rec.kasumo, rec.box);
-            const dbl = isDoubleBox(rec.box);
+            const dbl = isRecordDouble(rec);
             tr.innerHTML = `
               <td class="px-3 py-2.5 font-semibold ${dateColor}">${day}(${wd})${holidayTag}</td>
               <td class="px-3 py-2.5 text-right font-extrabold text-amber-400">${rec.kasumo}</td>
@@ -1216,7 +1375,7 @@
           const rec = records[ds];
           if (rec) {
             data.push(Number(calcEquiv(rec.kasumo, rec.box).toFixed(2)));
-            colors.push(isDoubleBox(rec.box) ? 'rgba(244, 63, 94, 0.85)' : 'rgba(16, 185, 129, 0.8)');
+            colors.push(isRecordDouble(rec) ? 'rgba(244, 63, 94, 0.85)' : 'rgba(16, 185, 129, 0.8)');
           } else {
             data.push(null);
             colors.push('rgba(100, 116, 139, 0.2)');
@@ -1292,7 +1451,20 @@
         const b = Math.max(0, parseInt(document.getElementById('inputBox').value, 10) || 0);
         const memo = document.getElementById('inputMemo').value.trim();
 
-        records[dateStr] = { kasumo: k, box: b, memo };
+        if (currentBoxManual) {
+          records[dateStr] = { kasumo: k, box: b, memo };
+        } else {
+          const runs = currentBaseRuns * (currentIsDouble ? 2 : 1);
+          records[dateStr] = {
+            kasumo: k,
+            box: b,
+            memo,
+            boss: currentBoss,
+            stage: currentStage,
+            runs,
+            isDouble: currentIsDouble
+          };
+        }
         saveRecords();
         showToast(`${dateStr} を保存しました（換算 ${calcEquiv(k, b).toFixed(2)}）`);
 
@@ -1473,13 +1645,13 @@
       }
 
       function exportCsv() {
-        const rows = [['date', 'kasumo', 'box', 'equiv', 'memo']];
+        const rows = [['date', 'kasumo', 'box', 'equiv', 'memo', 'boss', 'stage', 'runs', 'isDouble']];
         const sortedDates = Object.keys(records).sort();
         for (const d of sortedDates) {
           const rec = records[d];
           const eq = calcEquiv(rec.kasumo, rec.box).toFixed(2);
           const memoSafe = `"${String(rec.memo || '').replace(/"/g, '""')}"`;
-          rows.push([d, rec.kasumo, rec.box, eq, memoSafe]);
+          rows.push([d, rec.kasumo, rec.box, eq, memoSafe, rec.boss || '', rec.stage || '', rec.runs || '', rec.isDouble ? '1' : '']);
         }
         const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
@@ -1501,11 +1673,18 @@
               const src = parsed.records && typeof parsed.records === 'object' ? parsed.records : parsed;
               for (const [k, v] of Object.entries(src)) {
                 if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') {
-                  imported[k] = {
+                  const item = {
                     kasumo: Math.max(0, Number(v.kasumo) || 0),
                     box: Math.max(0, Number(v.box) || 0),
                     memo: String(v.memo || '')
                   };
+                  if (v.stage && STAGE_TABLE[Number(v.stage)] && Number(v.runs) > 0) {
+                    item.boss = v.boss === 'gear' ? 'gear' : 'kraken';
+                    item.stage = Number(v.stage);
+                    item.runs = Number(v.runs);
+                    item.isDouble = Boolean(v.isDouble);
+                  }
+                  imported[k] = item;
                 }
               }
             } else {
@@ -1593,7 +1772,10 @@
         });
 
         document.getElementById('inputKasumo').addEventListener('input', updateFormPreview);
-        document.getElementById('inputBox').addEventListener('input', updateFormPreview);
+        document.getElementById('inputBox').addEventListener('input', () => {
+          currentBoxManual = true;
+          updateFormPreview();
+        });
 
         document.getElementById('kasumoQuickGrid').addEventListener('click', (e) => {
           const btn = e.target.closest('.quick-btn');
@@ -1602,11 +1784,36 @@
           updateFormPreview();
         });
 
-        document.getElementById('boxQuickGrid').addEventListener('click', (e) => {
-          const btn = e.target.closest('.quick-box-btn');
+        document.getElementById('bossToggleGroup').addEventListener('click', (e) => {
+          const btn = e.target.closest('.boss-btn');
           if (!btn) return;
-          document.getElementById('inputBox').value = btn.dataset.box;
-          updateFormPreview();
+          currentBoss = btn.dataset.boss === 'gear' ? 'gear' : 'kraken';
+          userPrefs.boss = currentBoss;
+          savePrefs();
+          applyStageConfigToBox();
+        });
+
+        document.getElementById('runsToggleGroup').addEventListener('click', (e) => {
+          const btn = e.target.closest('.runs-btn');
+          if (!btn) return;
+          currentBaseRuns = Number(btn.dataset.runs) || 3;
+          userPrefs.baseRuns = currentBaseRuns;
+          savePrefs();
+          applyStageConfigToBox();
+        });
+
+        document.getElementById('btnDoubleToggle').addEventListener('click', () => {
+          currentIsDouble = !currentIsDouble;
+          applyStageConfigToBox();
+        });
+
+        document.getElementById('stageQuickGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.stage-btn');
+          if (!btn) return;
+          currentStage = Number(btn.dataset.stage) || 9;
+          userPrefs.stage = currentStage;
+          savePrefs();
+          applyStageConfigToBox();
         });
 
         document.getElementById('btnSave').addEventListener('click', () => saveCurrentForm(false));
@@ -1704,6 +1911,7 @@
 
       // Init
       function init() {
+        loadPrefs();
         loadRecords();
         buildQuickButtons();
         bindEvents();
