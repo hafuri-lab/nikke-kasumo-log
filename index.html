@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>カスモ記録 | NIKKE Custom Module Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
+    }
+    .panel {
+      background-color: #111827;
+      border: 1px solid #1f2937;
+    }
+    .panel-soft {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+    }
+    .cal-cell {
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .cal-cell:hover {
+      background-color: #1e293b;
+    }
+    .cal-cell.selected {
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.12);
+    }
+    .tab-btn.active {
+      background-color: #f59e0b;
+      color: #090d16;
+      font-weight: 700;
+    }
+    .quick-btn.active {
+      background-color: #f59e0b;
+      color: #090d16;
+      border-color: #f59e0b;
+      font-weight: 700;
+    }
+    .quick-box-btn.active {
+      background-color: #10b981;
+      color: #090d16;
+      border-color: #10b981;
+      font-weight: 700;
+    }
+    .quick-box-btn.double-day.active {
+      background-color: #f43f5e;
+      color: #ffffff;
+      border-color: #f43f5e;
+      font-weight: 700;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-[#090d16]">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400">
+          <i data-lucide="cpu" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">カスモ記録</h1>
+          <p class="text-xs text-slate-400">NIKKE Custom Module Tracker</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 rounded-xl bg-slate-900 p-1 border border-slate-800" aria-label="メインメニュー">
+        <button type="button" data-tab="record" class="tab-btn active flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm sm:text-base text-slate-300 transition">
+          <i data-lucide="calendar-plus" class="h-4 w-4"></i>
+          <span>記録</span>
+        </button>
+        <button type="button" data-tab="table" class="tab-btn flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm sm:text-base text-slate-300 hover:text-white transition">
+          <i data-lucide="table-2" class="h-4 w-4"></i>
+          <span>月別一覧</span>
+        </button>
+        <button type="button" data-tab="stats" class="tab-btn flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-slate-300 hover:text-white transition">
+          <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
+          <span>統計</span>
+        </button>
+        <button type="button" data-tab="data" class="tab-btn flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-slate-300 hover:text-white transition">
+          <i data-lucide="database" class="h-4 w-4"></i>
+          <span>データ</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-3 pb-6">
+    <!-- Top Compact Summary Strip -->
+    <section id="topSummaryStrip" class="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div class="panel rounded-xl px-3 py-2.5 min-w-0">
+        <div class="truncate text-xs font-medium text-slate-300">選択月の換算合計</div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="stripMonthEquiv" class="text-xl lg:text-2xl font-extrabold text-amber-400">0.00</span>
+          <span class="text-xs text-slate-400">個</span>
+        </div>
+        <div id="stripMonthSub" class="mt-1 truncate text-[11px] lg:text-xs text-slate-300">直ドロ 0 / 箱 0</div>
+      </div>
+      <div class="panel rounded-xl px-3 py-2.5 min-w-0">
+        <div class="flex items-center justify-between gap-1">
+          <span class="truncate text-xs font-medium text-slate-300">選択月の1日平均</span>
+          <span id="stripMonthDays" class="shrink-0 text-[11px] text-slate-400">0日</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="stripMonthAvg" class="text-xl lg:text-2xl font-extrabold text-sky-400">0.00</span>
+          <span class="text-xs text-slate-400">個/日</span>
+        </div>
+        <div id="stripMonthExp" class="mt-1 truncate text-[11px] lg:text-xs text-slate-300">期待値 0.00</div>
+      </div>
+      <div class="panel rounded-xl px-3 py-2.5 min-w-0">
+        <div class="flex items-center justify-between gap-1">
+          <span class="truncate text-xs font-medium text-slate-300">選択月の単日最高</span>
+          <span id="stripMonthMaxDate" class="shrink-0 text-[11px] text-slate-400">-</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="stripMonthMax" class="text-xl lg:text-2xl font-extrabold text-rose-400">0.00</span>
+          <span class="text-xs text-slate-400">個</span>
+        </div>
+        <div id="stripMonthMaxSub" class="mt-1 truncate text-[11px] lg:text-xs text-slate-300">直ドロ 0 / 箱 0</div>
+      </div>
+      <div class="panel rounded-xl px-3 py-2.5 min-w-0">
+        <div class="truncate text-xs font-medium text-slate-300">全期間 換算累計</div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="stripTotalEquiv" class="text-xl lg:text-2xl font-extrabold text-white">0.00</span>
+          <span class="text-xs text-slate-400">個</span>
+        </div>
+        <div id="stripTotalSub" class="mt-1 truncate text-[11px] lg:text-xs text-slate-300">記録 0 日</div>
+      </div>
+      <div class="panel rounded-xl px-3 py-2.5 min-w-0 col-span-2 sm:col-span-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="truncate text-xs font-medium text-slate-300">全期間 1日平均</span>
+          <span id="stripLatestDate" class="shrink-0 text-[11px] text-slate-400">-</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="stripTotalAvg" class="text-xl lg:text-2xl font-extrabold text-sky-300">0.00</span>
+          <span class="text-xs text-slate-400">個/日</span>
+        </div>
+        <div id="stripTotalExp" class="mt-1 truncate text-[11px] lg:text-xs text-slate-300">期待値 0.00</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: RECORD & CALENDAR -->
+    <section id="view-record" class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <!-- Left: Quick Input Form -->
+      <div class="panel rounded-2xl p-4 lg:col-span-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 text-lg font-bold text-white">
+            <i data-lucide="edit-3" class="h-5 w-5 text-amber-400"></i>
+            <span>日別入力</span>
+          </h2>
+          <div class="flex items-center gap-2">
+            <span id="formStatusBadge" class="rounded-full bg-slate-800 px-3 py-0.5 text-xs font-semibold text-slate-300">未記録</span>
+            <button type="button" id="btnDeleteRecord" class="hidden items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition" title="この日の記録を削除">
+              <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              <span>削除</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Date Selector -->
+        <div class="mb-3">
+          <div class="mb-1 flex items-center justify-between">
+            <label for="inputDate" class="text-sm font-medium text-slate-300">日付</label>
+            <span id="inputDateMeta" class="text-sm font-semibold text-slate-300"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnPrevDay" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-2 text-slate-300 hover:bg-slate-700 hover:text-white transition" title="前日">
+              <i data-lucide="chevron-left" class="h-4 w-4"></i>
+            </button>
+            <input type="date" id="inputDate" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-base font-semibold text-white focus:border-amber-500 focus:outline-none" />
+            <button type="button" id="btnNextDay" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-2 text-slate-300 hover:bg-slate-700 hover:text-white transition" title="翌日">
+              <i data-lucide="chevron-right" class="h-4 w-4"></i>
+            </button>
+            <button type="button" id="btnToday" class="shrink-0 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition">今日</button>
+          </div>
+        </div>
+
+        <!-- Kasumo Input -->
+        <div class="mb-3">
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="inputKasumo" class="text-sm font-medium text-slate-300">カスモ（直ドロ個数）</label>
+            <span class="text-xs text-amber-400">整数入力</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnKasumoMinus" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-lg font-bold text-slate-200 hover:bg-slate-700">−</button>
+            <input type="number" id="inputKasumo" min="0" max="99" step="1" value="0" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-center text-2xl font-extrabold text-amber-400 focus:border-amber-500 focus:outline-none" />
+            <button type="button" id="btnKasumoPlus" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-lg font-bold text-slate-200 hover:bg-slate-700">＋</button>
+          </div>
+          <div id="kasumoQuickGrid" class="mt-2 grid grid-cols-7 gap-1.5">
+            <!-- JS populates 0..13 -->
+          </div>
+        </div>
+
+        <!-- Box Input -->
+        <div class="mb-3">
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="inputBox" class="text-sm font-medium text-slate-300">箱（100箱 ＝ カスモ1個換算）</label>
+            <span id="doubleDayBadge" class="hidden rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-xs font-bold text-rose-300">2倍日 (FB)</span>
+          </div>
+          <input type="number" id="inputBox" min="0" max="9999" step="1" value="250" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-center text-2xl font-extrabold text-emerald-400 focus:border-emerald-500 focus:outline-none" />
+          <div id="boxQuickGrid" class="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+            <!-- JS populates preset box values -->
+          </div>
+        </div>
+
+        <!-- Memo Input -->
+        <div class="mb-3">
+          <label for="inputMemo" class="mb-1 block text-sm font-medium text-slate-300">メモ（任意）</label>
+          <input type="text" id="inputMemo" maxlength="80" placeholder="例: フルバーストデー / クラーケン7段階" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-base text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+        </div>
+
+        <!-- Live Calculation Preview -->
+        <div class="panel-soft mb-3 flex items-center justify-between rounded-xl px-4 py-2.5">
+          <div>
+            <div class="text-xs sm:text-sm font-medium text-slate-300">この日の換算合計</div>
+            <div id="previewFormula" class="text-sm text-slate-400">0 + (250 ÷ 100)</div>
+            <div id="previewExp" class="text-xs text-slate-400">期待値 7.02</div>
+          </div>
+          <div class="text-right">
+            <span id="previewEquiv" class="text-3xl font-extrabold text-white">2.50</span>
+            <span class="ml-1 text-sm text-slate-300">個</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnSave" class="flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-base font-bold text-slate-950 hover:bg-amber-400 transition">
+            <i data-lucide="save" class="h-4 w-4"></i>
+            <span>保存</span>
+          </button>
+          <button type="button" id="btnSaveNext" class="flex items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2.5 text-base font-bold text-slate-950 hover:bg-sky-400 transition">
+            <i data-lucide="arrow-right-circle" class="h-4 w-4"></i>
+            <span>保存して翌日へ</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Right: Monthly Calendar -->
+      <div id="calendarPanel" class="panel rounded-2xl p-4 lg:col-span-7">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCalPrevMonth" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-300 hover:bg-slate-700 hover:text-white transition" title="前月">
+              <i data-lucide="chevron-left" class="h-4 w-4"></i>
+            </button>
+            <h2 id="calMonthTitle" class="min-w-[130px] text-center text-lg sm:text-xl font-bold text-white">2026年 12月</h2>
+            <button type="button" id="btnCalNextMonth" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-300 hover:bg-slate-700 hover:text-white transition" title="翌月">
+              <i data-lucide="chevron-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium text-slate-300">
+            <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-amber-400"></span>カスモ</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-emerald-400"></span>箱</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-rose-500"></span>2倍日</span>
+            <button type="button" id="btnSaveCalImg" data-html2canvas-ignore="true" class="flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition" title="カレンダーをPNG画像で保存">
+              <i data-lucide="camera" class="h-3.5 w-3.5"></i>
+              <span>画像保存</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekday Header -->
+        <div class="mb-2 grid grid-cols-7 gap-1.5 text-center text-xs sm:text-sm font-bold">
+          <div class="py-1 text-rose-400">日</div>
+          <div class="py-1 text-slate-300">月</div>
+          <div class="py-1 text-slate-300">火</div>
+          <div class="py-1 text-slate-300">水</div>
+          <div class="py-1 text-slate-300">木</div>
+          <div class="py-1 text-slate-300">金</div>
+          <div class="py-1 text-blue-400">土</div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MONTHLY TABLE (SPREADSHEET VIEW) -->
+    <section id="view-table" class="hidden space-y-4">
+      <div class="panel rounded-2xl p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnTablePrevMonth" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-300 hover:bg-slate-700">
+              <i data-lucide="chevron-left" class="h-4 w-4"></i>
+            </button>
+            <h2 id="tableMonthTitle" class="min-w-[130px] text-center text-lg sm:text-xl font-bold text-white">2026年 12月</h2>
+            <button type="button" id="btnTableNextMonth" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-300 hover:bg-slate-700">
+              <i data-lucide="chevron-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="rounded-lg bg-slate-800 px-3 py-1.5 text-slate-300">
+              月合計: <strong id="tableTopTotal" class="text-amber-400">0.00</strong>
+            </span>
+            <span class="rounded-lg bg-slate-800 px-3 py-1.5 text-slate-300">
+              日平均: <strong id="tableTopAvg" class="text-sky-400">0.00</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[540px] border-collapse text-left text-sm sm:text-base">
+            <thead>
+              <tr class="border-b border-slate-800 text-xs sm:text-sm text-slate-300">
+                <th class="px-3 py-2.5 font-semibold">日付</th>
+                <th class="px-3 py-2.5 text-right font-semibold">カスモ</th>
+                <th class="px-3 py-2.5 text-right font-semibold">箱</th>
+                <th class="px-3 py-2.5 text-right font-semibold">換算合計</th>
+                <th class="px-3 py-2.5 text-center font-semibold">区分</th>
+                <th class="px-3 py-2.5 font-semibold">メモ</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody" class="divide-y divide-slate-800/70">
+              <!-- Populated by JS -->
+            </tbody>
+            <tfoot id="monthlyTableFoot" class="border-t-2 border-slate-700 bg-slate-900/90 font-bold">
+              <!-- Populated by JS -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATS & CHARTS -->
+    <section id="view-stats" class="hidden space-y-5">
+      <!-- Period Filter & KPIs -->
+      <div id="statsSummaryPanel" class="panel rounded-2xl p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-base font-bold text-white">
+            <i data-lucide="trending-up" class="h-4 w-4 text-amber-400"></i>
+            <span>獲得統計サマリー</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="statsYearFilter" class="text-xs text-slate-400">対象期間:</label>
+            <select id="statsYearFilter" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-white focus:border-amber-500 focus:outline-none">
+              <option value="all">全期間</option>
+            </select>
+            <button type="button" id="btnSaveStatsImg" data-html2canvas-ignore="true" class="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition" title="サマリーと統計画面をPNG画像で保存">
+              <i data-lucide="camera" class="h-3.5 w-3.5"></i>
+              <span>統計を画像保存</span>
+            </button>
+            <button type="button" id="btnSaveAllImg" data-html2canvas-ignore="true" class="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition" title="統計とカレンダーを1枚のPNG画像で保存">
+              <i data-lucide="images" class="h-3.5 w-3.5"></i>
+              <span>全部まとめて保存</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div class="panel-soft rounded-xl p-4">
+            <div class="text-xs sm:text-sm text-slate-300">総換算カスモ</div>
+            <div id="kpiEquiv" class="mt-1 text-xl sm:text-2xl font-extrabold text-amber-400">0.00</div>
+          </div>
+          <div class="panel-soft rounded-xl p-4">
+            <div class="text-xs sm:text-sm text-slate-300">直ドロ合計</div>
+            <div id="kpiKasumo" class="mt-1 text-xl sm:text-2xl font-extrabold text-white">0</div>
+          </div>
+          <div class="panel-soft rounded-xl p-4">
+            <div class="text-xs sm:text-sm text-slate-300">箱合計 (換算)</div>
+            <div id="kpiBox" class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-400">0</div>
+            <div id="kpiBoxEquiv" class="text-xs text-slate-300">= 0.00 個</div>
+          </div>
+          <div class="panel-soft rounded-xl p-4">
+            <div class="text-xs sm:text-sm text-slate-300">1日平均 (換算)</div>
+            <div id="kpiAvg" class="mt-1 text-xl sm:text-2xl font-extrabold text-sky-400">0.00</div>
+            <div id="kpiExp" class="text-xs text-slate-300">期待値 0.00</div>
+          </div>
+          <div class="panel-soft rounded-xl p-4">
+            <div class="text-xs sm:text-sm text-slate-300">記録日数</div>
+            <div id="kpiDays" class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-100">0日</div>
+          </div>
+          <div class="panel-soft rounded-xl p-4">
+            <div class="text-xs sm:text-sm text-slate-300">単日最高 (換算)</div>
+            <div id="kpiMax" class="mt-1 text-xl sm:text-2xl font-extrabold text-rose-400">0.00</div>
+            <div id="kpiMaxDate" class="text-xs text-slate-300">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div id="statsChartsRow" class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="panel rounded-2xl p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">月別推移（直ドロ ＋ 箱換算 / 日平均）</h3>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartMonthly"></canvas>
+          </div>
+        </div>
+
+        <div class="panel rounded-2xl p-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">日別推移（選択月）</h3>
+            <select id="statsMonthSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"></select>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartDaily"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box Tier Breakdown Table -->
+      <div id="statsBoxTierPanel" class="panel rounded-2xl p-5">
+        <h3 class="mb-3 text-sm font-bold text-white">箱区分別ドロップ統計（通常日 vs 2倍日 / 段階別）</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[520px] border-collapse text-left text-sm sm:text-base">
+            <thead>
+              <tr class="border-b border-slate-800 text-xs text-slate-400">
+                <th class="px-3 py-2">箱数</th>
+                <th class="px-3 py-2 text-right">日数</th>
+                <th class="px-3 py-2 text-right">直ドロ合計</th>
+                <th class="px-3 py-2 text-right">直ドロ平均/日</th>
+                <th class="px-3 py-2 text-right">換算平均/日</th>
+                <th class="px-3 py-2 text-right">単日最大直ドロ</th>
+              </tr>
+            </thead>
+            <tbody id="boxTierTableBody" class="divide-y divide-slate-800/70">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA MANAGEMENT & NETLIFY -->
+    <section id="view-data" class="hidden space-y-5">
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <!-- Export -->
+        <div class="panel rounded-2xl p-5 space-y-4">
+          <h2 class="flex items-center gap-2 text-base font-bold text-white">
+            <i data-lucide="download" class="h-4 w-4 text-amber-400"></i>
+            <span>エクスポート（バックアップ）</span>
+          </h2>
+          <p class="text-sm leading-relaxed text-slate-300">
+            記録データはブラウザのローカルストレージに自動保存されます。別端末への移行や長期バックアップにはJSON、Excel・スプレッドシートでの再集計にはUTF-8 BOM付きCSVをご利用ください。
+          </p>
+          <div class="space-y-2.5">
+            <button type="button" id="btnExportJson" class="flex w-full items-center justify-between rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-300 hover:bg-amber-500/20 transition">
+              <span class="flex items-center gap-2"><i data-lucide="file-json" class="h-4 w-4"></i>フル履歴 JSON をダウンロード</span>
+              <span class="text-xs text-amber-400/80">.json</span>
+            </button>
+            <button type="button" id="btnExportCsv" class="flex w-full items-center justify-between rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-3 text-sm font-semibold text-sky-300 hover:bg-sky-500/20 transition">
+              <span class="flex items-center gap-2"><i data-lucide="file-spreadsheet" class="h-4 w-4"></i>UTF-8 BOM付き CSV をダウンロード</span>
+              <span class="text-xs text-sky-400/80">.csv</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Import & Reset -->
+        <div class="panel rounded-2xl p-5 space-y-4">
+          <h2 class="flex items-center gap-2 text-base font-bold text-white">
+            <i data-lucide="upload" class="h-4 w-4 text-sky-400"></i>
+            <span>インポート・初期化</span>
+          </h2>
+          <div class="flex items-center gap-4 text-sm text-slate-200">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="importMode" value="merge" checked class="accent-amber-500" />
+              <span>既存データに統合（マージ）</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="importMode" value="replace" class="accent-amber-500" />
+              <span>すべて置換（上書き）</span>
+            </label>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition">
+              <span class="flex items-center gap-2"><i data-lucide="folder-open" class="h-4 w-4 text-amber-400"></i>JSON / CSV ファイルを読み込む</span>
+              <input type="file" id="inputImportFile" accept=".json,.csv,text/csv,application/json" class="hidden" />
+              <span class="text-xs text-slate-400">選択</span>
+            </label>
+
+            <button type="button" id="btnResetInitial" class="flex w-full items-center justify-between rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300 hover:bg-rose-500/20 transition">
+              <span class="flex items-center gap-2"><i data-lucide="rotate-ccw" class="h-4 w-4"></i>スプレッドシート初期データ（270日分）に戻す</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Netlify Deploy Guide -->
+      <div class="panel rounded-2xl p-5">
+        <h2 class="mb-2 flex items-center gap-2 text-base font-bold text-white">
+          <i data-lucide="globe" class="h-4 w-4 text-emerald-400"></i>
+          <span>Netlify 公開・運用のヒント</span>
+        </h2>
+        <div class="grid grid-cols-1 gap-3 text-sm leading-relaxed text-slate-300 sm:grid-cols-3">
+          <div class="panel-soft rounded-xl p-3.5">
+            <div class="mb-1 font-bold text-emerald-400">1. Netlify Drop で即公開</div>
+            <p class="text-slate-400">配布ZIPを解凍してできたフォルダ（中に <code class="text-slate-200">index.html</code>）を <span class="text-slate-200">app.netlify.com/drop</span> にドラッグ＆ドロップするだけで公開URLが発行されます。</p>
+          </div>
+          <div class="panel-soft rounded-xl p-3.5">
+            <div class="mb-1 font-bold text-sky-400">2. スマホホーム画面に追加</div>
+            <p class="text-slate-400">公開URLをスマホのブラウザで開き「ホーム画面に追加」すると、アプリ感覚で毎日1タップ記録できます。</p>
+          </div>
+          <div class="panel-soft rounded-xl p-3.5">
+            <div class="mb-1 font-bold text-amber-400">3. 端末間のデータ同期</div>
+            <p class="text-slate-400">データは端末ごとのブラウザに保存されるため、PC⇄スマホ間で同期したいときは JSON エクスポート／インポートをご利用ください。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Preview Modal -->
+  <div id="imagePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="panel flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl p-4 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <h3 id="imgPreviewTitle" class="text-base font-bold text-white">画像プレビュー</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnDownloadPreviewImg" class="flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>
+            <span>PNGを保存</span>
+          </button>
+          <button type="button" id="btnClosePreviewImg" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700">閉じる</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto rounded-xl border border-slate-800 bg-[#090d16] p-2 text-center">
+        <img id="imgPreviewTag" alt="出力プレビュー" class="mx-auto max-w-full h-auto rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="panel w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-bold text-white">確認</h3>
+      <p id="confirmMessage" class="mt-2 text-sm text-slate-300"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" id="btnModalCancel" class="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">キャンセル</button>
+        <button type="button" id="btnModalOk" class="rounded-lg bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-200">
+    <div id="toastInner" class="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-slate-900 px-4 py-2.5 text-sm font-medium text-emerald-300 shadow-xl">
+      <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+      <span id="toastText">保存しました</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'nikke_kasumo_tracker_public_v1';
+      const DOUBLE_BOX_VALUES = new Set([222, 300, 500]);
+      const BOX_PRESETS = [250, 500, 150, 300, 111, 222];
+      const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'];
+
+      // 2026 & 2027 Japan National Holidays (grounded from Sheet2)
+      const HOLIDAYS = {
+        '2026-01-01': '元日', '2026-01-12': '成人の日', '2026-02-11': '建国記念の日',
+        '2026-02-23': '天皇誕生日', '2026-03-20': '春分の日', '2026-04-29': '昭和の日',
+        '2026-05-03': '憲法記念日', '2026-05-04': 'みどりの日', '2026-05-05': 'こどもの日',
+        '2026-05-06': '振替休日', '2026-07-20': '海の日', '2026-08-11': '山の日',
+        '2026-09-21': '敬老の日', '2026-09-22': '国民の休日', '2026-09-23': '秋分の日',
+        '2026-10-12': 'スポーツの日', '2026-11-03': '文化の日', '2026-11-23': '勤労感謝の日',
+        '2027-01-01': '元日', '2027-01-11': '成人の日', '2027-02-11': '建国記念の日',
+        '2027-02-23': '天皇誕生日', '2027-03-21': '春分の日', '2027-03-22': '振替休日',
+        '2027-04-29': '昭和の日', '2027-05-03': '憲法記念日', '2027-05-04': 'みどりの日',
+        '2027-05-05': 'こどもの日', '2027-07-19': '海の日', '2027-08-11': '山の日',
+        '2027-09-20': '敬老の日', '2027-09-23': '秋分の日', '2027-10-11': 'スポーツの日',
+        '2027-11-03': '文化の日', '2027-11-23': '勤労感謝の日'
+      };
+
+      // Public distribution edition: starts with empty records
+      const INITIAL_RECORDS = {};
+
+      // App State
+      let records = {};
+      let activeTab = 'record';
+      let selectedDate = '';
+      let viewYear = 2026;
+      let viewMonth = 12; // 1..12
+      let statsYearFilter = 'all';
+      let statsChartMonth = '';
+      let chartMonthlyInstance = null;
+      let chartDailyInstance = null;
+      let pendingModalAction = null;
+      let toastTimer = null;
+
+      // Helpers
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatDateObj(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+
+      function parseDateStr(str) {
+        const parts = str.split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function shiftDate(dateStr, deltaDays) {
+        const d = parseDateStr(dateStr);
+        d.setDate(d.getDate() + deltaDays);
+        return formatDateObj(d);
+      }
+
+      function calcEquiv(kasumo, box) {
+        const k = Number(kasumo) || 0;
+        const b = Number(box) || 0;
+        return k + b / 100;
+      }
+
+      function isDoubleBox(box) {
+        return DOUBLE_BOX_VALUES.has(Number(box));
+      }
+
+      // Exact expected daily custom module value from official drop rates:
+      // Box avg = 1*0.700963 + 2*0.289037 + 3*0.01 = 1.309037
+      // Pre-2026/04/23 (37/run, 58%): 0.58*1.309037 + 0.37 = 1.12924146/run
+      // Post-2026/04/23 Stage 9 (50/run, 69%): 0.69*1.309037 + 0.50 = 1.40323553/run
+      const EXPECTED_PER_RUN_STAGE9 = 0.69 * 1.309037 + 0.50;
+      const EXPECTED_PER_RUN_OLD = 0.58 * 1.309037 + 0.37;
+      const EXPECTED_BY_BOX = {
+        111: EXPECTED_PER_RUN_OLD * 3,
+        222: EXPECTED_PER_RUN_OLD * 6,
+        150: EXPECTED_PER_RUN_STAGE9 * 3,
+        300: EXPECTED_PER_RUN_STAGE9 * 6,
+        250: EXPECTED_PER_RUN_STAGE9 * 5,
+        500: EXPECTED_PER_RUN_STAGE9 * 10
+      };
+
+      function calcDailyExpected(box) {
+        const b = Number(box) || 0;
+        if (b <= 0) return 0;
+        if (EXPECTED_BY_BOX[b] !== undefined) return EXPECTED_BY_BOX[b];
+        return (b / 50) * EXPECTED_PER_RUN_STAGE9;
+      }
+
+      function formatExpectedHtml(actualAvg, expectedAvg) {
+        const diff = actualAvg - expectedAvg;
+        const sign = diff >= 0 ? '+' : '';
+        const diffColor = diff >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        return `期待値 <span class="font-bold text-slate-100">${expectedAvg.toFixed(2)}</span> <span class="font-bold ${diffColor}">(${sign}${diff.toFixed(2)})</span>`;
+      }
+
+      function cloneInitialRecords() {
+        const copy = {};
+        for (const [k, v] of Object.entries(INITIAL_RECORDS)) {
+          copy[k] = { kasumo: Number(v.kasumo) || 0, box: Number(v.box) || 0, memo: v.memo || '' };
+        }
+        return copy;
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+              records = parsed;
+              return;
+            }
+          }
+        } catch (e) {
+          // Storage blocked in sandbox, fall back to in-memory
+        }
+        records = cloneInitialRecords();
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toastInner');
+        const text = document.getElementById('toastText');
+        text.textContent = message;
+        if (type === 'error') {
+          inner.className = 'flex items-center gap-2 rounded-xl border border-rose-500/40 bg-slate-900 px-4 py-2.5 text-sm font-medium text-rose-300 shadow-xl';
+        } else {
+          inner.className = 'flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-slate-900 px-4 py-2.5 text-sm font-medium text-emerald-300 shadow-xl';
+        }
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-4');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingModalAction = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        pendingModalAction = null;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function getMonthStats(year, month) {
+        const prefix = `${year}-${pad2(month)}-`;
+        let kasumoSum = 0;
+        let boxSum = 0;
+        let expSum = 0;
+        let days = 0;
+        let maxEquiv = -1;
+        let maxDate = '-';
+        let maxKasumo = 0;
+        let maxBox = 0;
+        for (const [d, rec] of Object.entries(records)) {
+          if (d.startsWith(prefix)) {
+            const k = Number(rec.kasumo) || 0;
+            const b = Number(rec.box) || 0;
+            const eq = calcEquiv(k, b);
+            kasumoSum += k;
+            boxSum += b;
+            expSum += calcDailyExpected(b);
+            days += 1;
+            if (eq > maxEquiv) {
+              maxEquiv = eq;
+              maxDate = d;
+              maxKasumo = k;
+              maxBox = b;
+            }
+          }
+        }
+        const equiv = calcEquiv(kasumoSum, boxSum);
+        const avg = days > 0 ? equiv / days : 0;
+        const expAvg = days > 0 ? expSum / days : 0;
+        return {
+          kasumoSum, boxSum, days, equiv, avg, expSum, expAvg,
+          maxEquiv: maxEquiv < 0 ? 0 : maxEquiv, maxDate, maxKasumo, maxBox
+        };
+      }
+
+      function getAllStats(yearFilter = 'all') {
+        let kasumoSum = 0;
+        let boxSum = 0;
+        let expSum = 0;
+        let days = 0;
+        let maxEquiv = -1;
+        let maxDate = '-';
+        let latestDate = '-';
+        const keys = Object.keys(records).sort();
+        for (const d of keys) {
+          if (yearFilter !== 'all' && !d.startsWith(yearFilter + '-')) continue;
+          const rec = records[d];
+          const k = Number(rec.kasumo) || 0;
+          const b = Number(rec.box) || 0;
+          const eq = calcEquiv(k, b);
+          kasumoSum += k;
+          boxSum += b;
+          expSum += calcDailyExpected(b);
+          days += 1;
+          if (eq > maxEquiv) {
+            maxEquiv = eq;
+            maxDate = d;
+          }
+          latestDate = d;
+        }
+        const equiv = calcEquiv(kasumoSum, boxSum);
+        const avg = days > 0 ? equiv / days : 0;
+        const expAvg = days > 0 ? expSum / days : 0;
+        return { kasumoSum, boxSum, days, equiv, avg, expSum, expAvg, maxEquiv: maxEquiv < 0 ? 0 : maxEquiv, maxDate, latestDate };
+      }
+
+      // Render Top Strip
+      function renderTopStrip() {
+        const mStats = getMonthStats(viewYear, viewMonth);
+        const aStats = getAllStats('all');
+        document.getElementById('stripMonthEquiv').textContent = mStats.equiv.toFixed(2);
+        document.getElementById('stripMonthSub').textContent = `${viewYear}年${viewMonth}月: 直ドロ ${mStats.kasumoSum} / 箱 ${mStats.boxSum.toLocaleString()}`;
+        document.getElementById('stripMonthAvg').textContent = mStats.avg.toFixed(2);
+        document.getElementById('stripMonthDays').textContent = `記録 ${mStats.days}日`;
+        document.getElementById('stripMonthExp').innerHTML = mStats.days > 0 ? formatExpectedHtml(mStats.avg, mStats.expAvg) : '期待値 -';
+        document.getElementById('stripMonthMax').textContent = mStats.maxEquiv.toFixed(2);
+        document.getElementById('stripMonthMaxDate').textContent = mStats.days > 0 ? mStats.maxDate.slice(5).replace('-', '/') : '-';
+        document.getElementById('stripMonthMaxSub').textContent = mStats.days > 0 ? `直ドロ ${mStats.maxKasumo} / 箱 ${mStats.maxBox}` : '記録なし';
+        document.getElementById('stripTotalEquiv').textContent = aStats.equiv.toFixed(2);
+        document.getElementById('stripTotalSub').textContent = `記録 ${aStats.days} 日 (直ドロ ${aStats.kasumoSum})`;
+        document.getElementById('stripTotalAvg').textContent = aStats.avg.toFixed(2);
+        document.getElementById('stripLatestDate').textContent = aStats.latestDate !== '-' ? `~${aStats.latestDate.slice(5).replace('-', '/')}` : '-';
+        document.getElementById('stripTotalExp').innerHTML = aStats.days > 0 ? formatExpectedHtml(aStats.avg, aStats.expAvg) : '期待値 -';
+      }
+
+      // Build Quick Buttons
+      function buildQuickButtons() {
+        const kGrid = document.getElementById('kasumoQuickGrid');
+        kGrid.innerHTML = '';
+        for (let i = 0; i <= 13; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.kasumo = String(i);
+          btn.textContent = String(i);
+          btn.className = 'quick-btn rounded-lg border border-slate-700 bg-slate-800/80 py-1.5 text-sm sm:text-base font-bold text-slate-200 hover:bg-slate-700 transition';
+          kGrid.appendChild(btn);
+        }
+
+        const bGrid = document.getElementById('boxQuickGrid');
+        bGrid.innerHTML = '';
+        for (const val of BOX_PRESETS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.box = String(val);
+          btn.textContent = String(val);
+          const isDbl = isDoubleBox(val);
+          btn.className = `quick-box-btn ${isDbl ? 'double-day border-rose-500/40 text-rose-300' : 'border-emerald-500/30 text-emerald-300'} rounded-lg border bg-slate-800/80 py-1.5 text-sm sm:text-base font-bold hover:bg-slate-700 transition`;
+          bGrid.appendChild(btn);
+        }
+      }
+
+      function updateFormPreview() {
+        const k = Math.max(0, parseInt(document.getElementById('inputKasumo').value, 10) || 0);
+        const b = Math.max(0, parseInt(document.getElementById('inputBox').value, 10) || 0);
+        const eq = calcEquiv(k, b);
+        document.getElementById('previewFormula').textContent = `${k} + (${b} ÷ 100)`;
+        document.getElementById('previewEquiv').textContent = eq.toFixed(2);
+        const dayExp = calcDailyExpected(b);
+        document.getElementById('previewExp').innerHTML = b > 0 ? formatExpectedHtml(eq, dayExp) : '期待値 -';
+
+        const dblBadge = document.getElementById('doubleDayBadge');
+        if (isDoubleBox(b)) {
+          dblBadge.classList.remove('hidden');
+        } else {
+          dblBadge.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.quick-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.kasumo) === k);
+        });
+        document.querySelectorAll('.quick-box-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.box) === b);
+        });
+      }
+
+      function loadDateIntoForm(dateStr) {
+        selectedDate = dateStr;
+        const dObj = parseDateStr(dateStr);
+        viewYear = dObj.getFullYear();
+        viewMonth = dObj.getMonth() + 1;
+
+        document.getElementById('inputDate').value = dateStr;
+        const wd = WEEKDAYS_JA[dObj.getDay()];
+        const holiday = HOLIDAYS[dateStr];
+        const metaEl = document.getElementById('inputDateMeta');
+        metaEl.textContent = holiday ? `${wd}曜日・${holiday}` : `${wd}曜日`;
+        metaEl.className = `text-sm font-semibold ${holiday || dObj.getDay() === 0 ? 'text-rose-400' : dObj.getDay() === 6 ? 'text-blue-400' : 'text-slate-300'}`;
+
+        const rec = records[dateStr];
+        const badge = document.getElementById('formStatusBadge');
+        const delBtn = document.getElementById('btnDeleteRecord');
+
+        if (rec) {
+          document.getElementById('inputKasumo').value = rec.kasumo;
+          document.getElementById('inputBox').value = rec.box;
+          document.getElementById('inputMemo').value = rec.memo || '';
+          badge.textContent = '記録済み';
+          badge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-bold text-emerald-300';
+          delBtn.classList.remove('hidden');
+          delBtn.classList.add('flex');
+        } else {
+          // Suggest box value from most recent recorded day (default 250)
+          const sortedDates = Object.keys(records).sort();
+          const lastBox = sortedDates.length > 0 ? records[sortedDates[sortedDates.length - 1]].box : 250;
+          const defaultBox = (lastBox === 500 || lastBox === 250) ? 250 : (lastBox === 300 || lastBox === 150) ? 150 : 250;
+          document.getElementById('inputKasumo').value = 0;
+          document.getElementById('inputBox').value = defaultBox;
+          document.getElementById('inputMemo').value = '';
+          badge.textContent = '未記録';
+          badge.className = 'rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300';
+          delBtn.classList.add('hidden');
+          delBtn.classList.remove('flex');
+        }
+        updateFormPreview();
+      }
+
+      // Render Calendar
+      function renderCalendar() {
+        document.getElementById('calMonthTitle').textContent = `${viewYear}年 ${viewMonth}月`;
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        const firstDay = new Date(viewYear, viewMonth - 1, 1);
+        const startWeekday = firstDay.getDay();
+        const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+
+        for (let i = 0; i < startWeekday; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'min-h-[76px] sm:min-h-[84px] rounded-xl bg-slate-950/30';
+          grid.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${viewYear}-${pad2(viewMonth)}-${pad2(day)}`;
+          const wd = new Date(viewYear, viewMonth - 1, day).getDay();
+          const holiday = HOLIDAYS[dateStr];
+          const rec = records[dateStr];
+          const isSel = dateStr === selectedDate;
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.dataset.date = dateStr;
+          cell.className = `cal-cell flex min-h-[76px] sm:min-h-[84px] flex-col justify-between rounded-xl border p-1.5 sm:p-2 text-left ${
+            isSel ? 'selected' : rec ? 'border-slate-700/80 bg-slate-900/90' : 'border-slate-800/60 bg-slate-950/60'
+          }`;
+
+          const dayColor = holiday || wd === 0 ? 'text-rose-400' : wd === 6 ? 'text-blue-400' : 'text-slate-200';
+          let topHtml = `<div class="flex w-full items-center justify-between">
+            <span class="text-sm sm:text-base font-bold ${dayColor}">${day}</span>`;
+          if (rec && isDoubleBox(rec.box)) {
+            topHtml += `<span class="h-2.5 w-2.5 rounded-full bg-rose-500" title="2倍日"></span>`;
+          }
+          topHtml += `</div>`;
+
+          let bodyHtml = '';
+          if (rec) {
+            const eq = calcEquiv(rec.kasumo, rec.box);
+            bodyHtml = `<div class="mt-1 space-y-1 leading-tight">
+              <div class="flex items-baseline justify-between gap-1">
+                <span class="text-sm sm:text-base font-extrabold text-amber-400">${rec.kasumo}</span>
+                <span class="text-xs sm:text-sm font-bold text-emerald-400">${rec.box}</span>
+              </div>
+              <div class="text-right text-xs sm:text-sm font-bold text-slate-200">${eq.toFixed(2)}</div>
+            </div>`;
+          } else {
+            bodyHtml = `<div class="mt-auto text-center text-xs text-slate-600">-</div>`;
+          }
+
+          cell.innerHTML = topHtml + bodyHtml;
+          grid.appendChild(cell);
+        }
+      }
+
+      // Render Monthly Table
+      function renderMonthlyTable() {
+        document.getElementById('tableMonthTitle').textContent = `${viewYear}年 ${viewMonth}月`;
+        const tbody = document.getElementById('monthlyTableBody');
+        const tfoot = document.getElementById('monthlyTableFoot');
+        tbody.innerHTML = '';
+
+        const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+        const mStats = getMonthStats(viewYear, viewMonth);
+
+        document.getElementById('tableTopTotal').textContent = mStats.equiv.toFixed(2);
+        document.getElementById('tableTopAvg').textContent = mStats.avg.toFixed(2);
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${viewYear}-${pad2(viewMonth)}-${pad2(day)}`;
+          const wdIdx = new Date(viewYear, viewMonth - 1, day).getDay();
+          const wd = WEEKDAYS_JA[wdIdx];
+          const holiday = HOLIDAYS[dateStr];
+          const rec = records[dateStr];
+
+          const tr = document.createElement('tr');
+          tr.dataset.date = dateStr;
+          tr.className = 'cursor-pointer hover:bg-slate-800/60 transition';
+
+          const dateColor = holiday || wdIdx === 0 ? 'text-rose-400' : wdIdx === 6 ? 'text-blue-400' : 'text-slate-100';
+          const holidayTag = holiday ? `<span class="ml-1.5 text-xs text-rose-400">${holiday}</span>` : '';
+
+          if (rec) {
+            const eq = calcEquiv(rec.kasumo, rec.box);
+            const dbl = isDoubleBox(rec.box);
+            tr.innerHTML = `
+              <td class="px-3 py-2.5 font-semibold ${dateColor}">${day}(${wd})${holidayTag}</td>
+              <td class="px-3 py-2.5 text-right font-extrabold text-amber-400">${rec.kasumo}</td>
+              <td class="px-3 py-2.5 text-right font-bold text-emerald-400">${rec.box}</td>
+              <td class="px-3 py-2.5 text-right font-extrabold text-white">${eq.toFixed(2)}</td>
+              <td class="px-3 py-2.5 text-center">${dbl ? '<span class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-bold text-rose-300">2倍</span>' : '<span class="text-xs text-slate-400">通常</span>'}</td>
+              <td class="px-3 py-2.5 text-sm text-slate-300">${escapeHtml(rec.memo || '')}</td>
+            `;
+          } else {
+            tr.innerHTML = `
+              <td class="px-3 py-2 font-medium ${dateColor}">${day}(${wd})${holidayTag}</td>
+              <td class="px-3 py-2 text-right text-slate-600">-</td>
+              <td class="px-3 py-2 text-right text-slate-600">-</td>
+              <td class="px-3 py-2 text-right text-slate-600">-</td>
+              <td class="px-3 py-2 text-center text-slate-600">-</td>
+              <td class="px-3 py-2 text-xs text-slate-600">クリックして記録</td>
+            `;
+          }
+          tbody.appendChild(tr);
+        }
+
+        tfoot.innerHTML = `
+          <tr>
+            <td class="px-3 py-3.5 text-slate-200">月合計 (${mStats.days}日)</td>
+            <td class="px-3 py-3.5 text-right text-amber-400">${mStats.kasumoSum}</td>
+            <td class="px-3 py-3.5 text-right text-emerald-400">${mStats.boxSum.toLocaleString()}</td>
+            <td class="px-3 py-3.5 text-right text-white">${mStats.equiv.toFixed(2)}</td>
+            <td class="px-3 py-3.5 text-center text-sm text-slate-300">日平均 / 期待値</td>
+            <td class="px-3 py-3.5 text-sky-400">${mStats.avg.toFixed(2)} <span class="text-xs font-normal text-slate-300">(${mStats.days > 0 ? formatExpectedHtml(mStats.avg, mStats.expAvg) : '-'})</span></td>
+          </tr>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Render Stats & Charts
+      function renderStats() {
+        // Populate year filter
+        const years = Array.from(new Set(Object.keys(records).map(d => d.slice(0, 4)))).sort();
+        const yearSel = document.getElementById('statsYearFilter');
+        const currentYearVal = statsYearFilter;
+        yearSel.innerHTML = '<option value="all">全期間</option>';
+        for (const y of years) {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.textContent = `${y}年`;
+          yearSel.appendChild(opt);
+        }
+        yearSel.value = years.includes(currentYearVal) ? currentYearVal : 'all';
+        statsYearFilter = yearSel.value;
+
+        // Populate month selector for daily chart
+        const months = Array.from(new Set(Object.keys(records).map(d => d.slice(0, 7)))).sort();
+        const mSel = document.getElementById('statsMonthSelect');
+        mSel.innerHTML = '';
+        for (const m of months) {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m.replace('-', '年') + '月';
+          mSel.appendChild(opt);
+        }
+        if (months.includes(statsChartMonth)) {
+          mSel.value = statsChartMonth;
+        } else if (months.length > 0) {
+          statsChartMonth = months[months.length - 1];
+          mSel.value = statsChartMonth;
+        } else {
+          const now = new Date();
+          statsChartMonth = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+          const opt = document.createElement('option');
+          opt.value = statsChartMonth;
+          opt.textContent = statsChartMonth.replace('-', '年') + '月';
+          mSel.appendChild(opt);
+          mSel.value = statsChartMonth;
+        }
+
+        // KPIs
+        const st = getAllStats(statsYearFilter);
+        document.getElementById('kpiEquiv').textContent = st.equiv.toFixed(2);
+        document.getElementById('kpiKasumo').textContent = st.kasumoSum.toLocaleString();
+        document.getElementById('kpiBox').textContent = st.boxSum.toLocaleString();
+        document.getElementById('kpiBoxEquiv').textContent = `= ${(st.boxSum / 100).toFixed(2)} 個`;
+        document.getElementById('kpiAvg').textContent = st.avg.toFixed(2);
+        document.getElementById('kpiExp').innerHTML = st.days > 0 ? formatExpectedHtml(st.avg, st.expAvg) : '期待値 -';
+        document.getElementById('kpiDays').textContent = `${st.days}日`;
+        document.getElementById('kpiMax').textContent = st.maxEquiv.toFixed(2);
+        document.getElementById('kpiMaxDate').textContent = st.maxDate;
+
+        // Monthly Chart Data
+        const filteredMonths = months.filter(m => statsYearFilter === 'all' || m.startsWith(statsYearFilter + '-'));
+        const mLabels = filteredMonths.map(m => m.slice(2).replace('-', '/'));
+        const mKasumoData = [];
+        const mBoxEquivData = [];
+        const mAvgData = [];
+        for (const ym of filteredMonths) {
+          const [y, m] = ym.split('-').map(Number);
+          const ms = getMonthStats(y, m);
+          mKasumoData.push(ms.kasumoSum);
+          mBoxEquivData.push(Number((ms.boxSum / 100).toFixed(2)));
+          mAvgData.push(Number(ms.avg.toFixed(2)));
+        }
+
+        if (chartMonthlyInstance) chartMonthlyInstance.destroy();
+        const ctxM = document.getElementById('chartMonthly').getContext('2d');
+        chartMonthlyInstance = new Chart(ctxM, {
+          type: 'bar',
+          data: {
+            labels: mLabels,
+            datasets: [
+              {
+                label: '直ドロカスモ',
+                data: mKasumoData,
+                backgroundColor: 'rgba(245, 158, 11, 0.85)',
+                borderRadius: 4,
+                stack: 'total',
+                yAxisID: 'y'
+              },
+              {
+                label: '箱換算 (箱÷100)',
+                data: mBoxEquivData,
+                backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                borderRadius: 4,
+                stack: 'total',
+                yAxisID: 'y'
+              },
+              {
+                label: '1日平均',
+                data: mAvgData,
+                type: 'line',
+                borderColor: '#38bdf8',
+                backgroundColor: '#38bdf8',
+                borderWidth: 2.5,
+                tension: 0.25,
+                pointRadius: 3.5,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.35)' } },
+              y: {
+                stacked: true,
+                position: 'left',
+                ticks: { color: '#94a3b8' },
+                grid: { color: 'rgba(51,65,85,0.35)' },
+                title: { display: true, text: '月合計 (個)', color: '#94a3b8', font: { size: 10 } }
+              },
+              y1: {
+                position: 'right',
+                beginAtZero: true,
+                ticks: { color: '#38bdf8' },
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: '日平均', color: '#38bdf8', font: { size: 11 } }
+              }
+            }
+          }
+        });
+
+        // Daily Chart Data
+        renderDailyChart();
+
+        // Box Tier Table
+        const tiers = {};
+        for (const [d, rec] of Object.entries(records)) {
+          if (statsYearFilter !== 'all' && !d.startsWith(statsYearFilter + '-')) continue;
+          const b = Number(rec.box) || 0;
+          const k = Number(rec.kasumo) || 0;
+          if (!tiers[b]) tiers[b] = { box: b, days: 0, kasumoSum: 0, equivSum: 0, maxK: 0 };
+          tiers[b].days += 1;
+          tiers[b].kasumoSum += k;
+          tiers[b].equivSum += calcEquiv(k, b);
+          if (k > tiers[b].maxK) tiers[b].maxK = k;
+        }
+        const sortedTiers = Object.values(tiers).sort((a, b) => a.box - b.box);
+        const tierBody = document.getElementById('boxTierTableBody');
+        tierBody.innerHTML = '';
+        for (const t of sortedTiers) {
+          const avgK = t.days > 0 ? t.kasumoSum / t.days : 0;
+          const avgEq = t.days > 0 ? t.equivSum / t.days : 0;
+          const dblBadge = isDoubleBox(t.box) ? '<span class="ml-1.5 rounded bg-rose-500/20 px-2 py-0.5 text-xs font-bold text-rose-300">2倍</span>' : '';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="px-3 py-2.5 font-extrabold text-emerald-400">${t.box}${dblBadge}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${t.days}日</td>
+            <td class="px-3 py-2.5 text-right font-bold text-amber-400">${t.kasumoSum}</td>
+            <td class="px-3 py-2.5 text-right text-slate-100">${avgK.toFixed(2)}</td>
+            <td class="px-3 py-2.5 text-right font-extrabold text-sky-400">${avgEq.toFixed(2)}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${t.maxK}</td>
+          `;
+          tierBody.appendChild(tr);
+        }
+      }
+
+      function renderDailyChart() {
+        if (!statsChartMonth) return;
+        const [y, m] = statsChartMonth.split('-').map(Number);
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const labels = [];
+        const data = [];
+        const colors = [];
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ds = `${y}-${pad2(m)}-${pad2(day)}`;
+          labels.push(`${day}日`);
+          const rec = records[ds];
+          if (rec) {
+            data.push(Number(calcEquiv(rec.kasumo, rec.box).toFixed(2)));
+            colors.push(isDoubleBox(rec.box) ? 'rgba(244, 63, 94, 0.85)' : 'rgba(16, 185, 129, 0.8)');
+          } else {
+            data.push(null);
+            colors.push('rgba(100, 116, 139, 0.2)');
+          }
+        }
+
+        if (chartDailyInstance) chartDailyInstance.destroy();
+        const ctxD = document.getElementById('chartDaily').getContext('2d');
+        chartDailyInstance = new Chart(ctxD, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: '換算カスモ (個)',
+              data,
+              backgroundColor: colors,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  afterLabel: (ctx) => {
+                    const ds = `${y}-${pad2(m)}-${pad2(ctx.dataIndex + 1)}`;
+                    const rec = records[ds];
+                    return rec ? `直ドロ: ${rec.kasumo} / 箱: ${rec.box}` : '';
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8', maxRotation: 0, autoSkip: true }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.35)' } }
+            }
+          }
+        });
+      }
+
+      // Tab Switching
+      function switchTab(tabName) {
+        activeTab = tabName;
+        ['record', 'table', 'stats', 'data'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        if (tabName === 'record') renderCalendar();
+        if (tabName === 'table') renderMonthlyTable();
+        if (tabName === 'stats') renderStats();
+        renderTopStrip();
+      }
+
+      function refreshAll() {
+        renderTopStrip();
+        if (activeTab === 'record') renderCalendar();
+        if (activeTab === 'table') renderMonthlyTable();
+        if (activeTab === 'stats') renderStats();
+      }
+
+      // Save current form
+      function saveCurrentForm(advanceNextDay = false) {
+        const dateStr = document.getElementById('inputDate').value;
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          showToast('有効な日付を選択してください', 'error');
+          return;
+        }
+        const k = Math.max(0, parseInt(document.getElementById('inputKasumo').value, 10) || 0);
+        const b = Math.max(0, parseInt(document.getElementById('inputBox').value, 10) || 0);
+        const memo = document.getElementById('inputMemo').value.trim();
+
+        records[dateStr] = { kasumo: k, box: b, memo };
+        saveRecords();
+        showToast(`${dateStr} を保存しました（換算 ${calcEquiv(k, b).toFixed(2)}）`);
+
+        if (advanceNextDay) {
+          loadDateIntoForm(shiftDate(dateStr, 1));
+        } else {
+          loadDateIntoForm(dateStr);
+        }
+        refreshAll();
+      }
+
+      // Export helpers
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      let pendingPreviewBlob = null;
+      let pendingPreviewFilename = 'kasumo_report.png';
+      let pendingPreviewUrl = null;
+
+      function openImagePreview(blob, filename) {
+        if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+        pendingPreviewBlob = blob;
+        pendingPreviewFilename = filename;
+        pendingPreviewUrl = URL.createObjectURL(blob);
+        document.getElementById('imgPreviewTitle').textContent = `画像プレビュー (${filename})`;
+        document.getElementById('imgPreviewTag').src = pendingPreviewUrl;
+        const modal = document.getElementById('imagePreviewModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeImagePreview() {
+        const modal = document.getElementById('imagePreviewModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      async function captureElementToCanvas(el) {
+        return await window.html2canvas(el, {
+          backgroundColor: '#090d16',
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          scrollX: 0,
+          scrollY: -window.scrollY,
+          onclone: (clonedDoc) => {
+            // Replace <select> with clean text spans so html2canvas renders labels cleanly
+            clonedDoc.querySelectorAll('select').forEach((sel) => {
+              const span = clonedDoc.createElement('span');
+              const opt = sel.options[sel.selectedIndex];
+              span.textContent = opt ? opt.textContent : sel.value;
+              span.className = 'inline-block rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-white';
+              sel.parentNode.replaceChild(span, sel);
+            });
+          }
+        });
+      }
+
+      async function composeCanvasesToPreview(canvases, filename) {
+        const pad = 32;
+        const gap = 24;
+        const maxWidth = Math.max(...canvases.map(c => c.width));
+        const totalHeight = canvases.reduce((acc, c) => acc + c.height, 0) + gap * (canvases.length - 1);
+
+        const out = document.createElement('canvas');
+        out.width = maxWidth + pad * 2;
+        out.height = totalHeight + pad * 2;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, out.width, out.height);
+
+        let y = pad;
+        for (const c of canvases) {
+          const x = pad + Math.floor((maxWidth - c.width) / 2);
+          ctx.drawImage(c, x, y);
+          y += c.height + gap;
+        }
+
+        out.toBlob((blob) => {
+          if (!blob) {
+            showToast('画像の生成に失敗しました', 'error');
+            return;
+          }
+          openImagePreview(blob, filename);
+        }, 'image/png');
+      }
+
+      async function captureCalendarFullWidth(targetWidth) {
+        const calEl = document.getElementById('calendarPanel');
+        renderCalendar();
+        const wrap = document.createElement('div');
+        wrap.style.position = 'absolute';
+        wrap.style.left = '-9999px';
+        wrap.style.top = `${window.scrollY}px`;
+        wrap.style.width = `${targetWidth}px`;
+        wrap.style.backgroundColor = '#090d16';
+        const clone = calEl.cloneNode(true);
+        clone.style.width = '100%';
+        clone.classList.remove('lg:col-span-7');
+        wrap.appendChild(clone);
+        document.body.appendChild(wrap);
+        try {
+          return await captureElementToCanvas(clone);
+        } finally {
+          document.body.removeChild(wrap);
+        }
+      }
+
+      async function exportCalendarImage() {
+        if (typeof window.html2canvas !== 'function') {
+          showToast('画像保存ライブラリの読み込みに失敗しました', 'error');
+          return;
+        }
+        try {
+          showToast('カレンダー画像を作成中…');
+          const stripEl = document.getElementById('topSummaryStrip');
+          const targetW = Math.max(stripEl.offsetWidth || 960, 720);
+          const c = await captureCalendarFullWidth(targetW);
+          const ym = `${viewYear}-${pad2(viewMonth)}`;
+          await composeCanvasesToPreview([c], `kasumo_calendar_${ym}.png`);
+        } catch (err) {
+          showToast('カレンダー画像の保存に失敗しました', 'error');
+        }
+      }
+
+      async function exportStatsImage(includeCalendar = false) {
+        if (typeof window.html2canvas !== 'function') {
+          showToast('画像保存ライブラリの読み込みに失敗しました', 'error');
+          return;
+        }
+        try {
+          showToast(includeCalendar ? 'まとめ画像を作成中…' : '統計画像を作成中…');
+          const stripEl = document.getElementById('topSummaryStrip');
+          const chartsEl = document.getElementById('statsChartsRow');
+          const tierEl = document.getElementById('statsBoxTierPanel');
+          const targetW = Math.max(stripEl.offsetWidth || 1080, 960);
+
+          const cStrip = await captureElementToCanvas(stripEl);
+          const list = [cStrip];
+
+          if (includeCalendar) {
+            // Place full-width calendar directly below top summary (replacing statsSummaryPanel)
+            const cCal = await captureCalendarFullWidth(targetW);
+            list.push(cCal);
+          }
+
+          const cCharts = await captureElementToCanvas(chartsEl);
+          const cTier = await captureElementToCanvas(tierEl);
+          list.push(cCharts, cTier);
+
+          const ym = `${viewYear}-${pad2(viewMonth)}`;
+          const fname = includeCalendar ? `kasumo_report_${ym}.png` : `kasumo_stats_${ym}.png`;
+          await composeCanvasesToPreview(list, fname);
+        } catch (err) {
+          showToast('統計画像の保存に失敗しました', 'error');
+        }
+      }
+
+      function exportJson() {
+        const payload = {
+          app: 'nikke-kasumo-tracker',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          records
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const stamp = formatDateObj(new Date()).replace(/-/g, '');
+        triggerDownload(blob, `kasumo_records_${stamp}.json`);
+        showToast('JSONファイルを書き出しました');
+      }
+
+      function exportCsv() {
+        const rows = [['date', 'kasumo', 'box', 'equiv', 'memo']];
+        const sortedDates = Object.keys(records).sort();
+        for (const d of sortedDates) {
+          const rec = records[d];
+          const eq = calcEquiv(rec.kasumo, rec.box).toFixed(2);
+          const memoSafe = `"${String(rec.memo || '').replace(/"/g, '""')}"`;
+          rows.push([d, rec.kasumo, rec.box, eq, memoSafe]);
+        }
+        const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+        const stamp = formatDateObj(new Date()).replace(/-/g, '');
+        triggerDownload(blob, `kasumo_records_${stamp}.csv`);
+        showToast('UTF-8 BOM付きCSVを書き出しました');
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const mode = document.querySelector('input[name="importMode"]:checked').value;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+            let imported = {};
+            if (file.name.toLowerCase().endsWith('.json') || text.startsWith('{')) {
+              const parsed = JSON.parse(text);
+              const src = parsed.records && typeof parsed.records === 'object' ? parsed.records : parsed;
+              for (const [k, v] of Object.entries(src)) {
+                if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') {
+                  imported[k] = {
+                    kasumo: Math.max(0, Number(v.kasumo) || 0),
+                    box: Math.max(0, Number(v.box) || 0),
+                    memo: String(v.memo || '')
+                  };
+                }
+              }
+            } else {
+              // Parse CSV: date,kasumo,box[,equiv][,memo]
+              const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+              for (let i = 0; i < lines.length; i++) {
+                const cols = lines[i].split(',');
+                const d = (cols[0] || '').trim().replace(/\//g, '-');
+                if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)) continue;
+                const parts = d.split('-').map(Number);
+                const normDate = `${parts[0]}-${pad2(parts[1])}-${pad2(parts[2])}`;
+                const k = Math.max(0, parseInt(cols[1], 10) || 0);
+                const b = Math.max(0, parseInt(cols[2], 10) || 0);
+                let memo = '';
+                if (cols.length >= 5) {
+                  memo = cols.slice(4).join(',').replace(/^"|"$/g, '').replace(/""/g, '"');
+                }
+                imported[normDate] = { kasumo: k, box: b, memo };
+              }
+            }
+
+            const count = Object.keys(imported).length;
+            if (count === 0) {
+              showToast('読み込める記録データが見つかりませんでした', 'error');
+              return;
+            }
+            if (mode === 'replace') {
+              records = imported;
+            } else {
+              records = { ...records, ...imported };
+            }
+            saveRecords();
+            loadDateIntoForm(selectedDate);
+            refreshAll();
+            showToast(`${count}日分のデータを${mode === 'replace' ? '置換' : '統合'}しました`);
+          } catch (err) {
+            showToast('ファイルの読み込みに失敗しました', 'error');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      // Bind Events
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('inputDate').addEventListener('change', (e) => {
+          if (e.target.value) {
+            loadDateIntoForm(e.target.value);
+            renderCalendar();
+            renderTopStrip();
+          }
+        });
+
+        document.getElementById('btnPrevDay').addEventListener('click', () => {
+          loadDateIntoForm(shiftDate(selectedDate, -1));
+          renderCalendar();
+          renderTopStrip();
+        });
+
+        document.getElementById('btnNextDay').addEventListener('click', () => {
+          loadDateIntoForm(shiftDate(selectedDate, 1));
+          renderCalendar();
+          renderTopStrip();
+        });
+
+        document.getElementById('btnToday').addEventListener('click', () => {
+          loadDateIntoForm(formatDateObj(new Date()));
+          renderCalendar();
+          renderTopStrip();
+        });
+
+        document.getElementById('btnKasumoMinus').addEventListener('click', () => {
+          const el = document.getElementById('inputKasumo');
+          el.value = Math.max(0, (parseInt(el.value, 10) || 0) - 1);
+          updateFormPreview();
+        });
+
+        document.getElementById('btnKasumoPlus').addEventListener('click', () => {
+          const el = document.getElementById('inputKasumo');
+          el.value = Math.min(99, (parseInt(el.value, 10) || 0) + 1);
+          updateFormPreview();
+        });
+
+        document.getElementById('inputKasumo').addEventListener('input', updateFormPreview);
+        document.getElementById('inputBox').addEventListener('input', updateFormPreview);
+
+        document.getElementById('kasumoQuickGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.quick-btn');
+          if (!btn) return;
+          document.getElementById('inputKasumo').value = btn.dataset.kasumo;
+          updateFormPreview();
+        });
+
+        document.getElementById('boxQuickGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.quick-box-btn');
+          if (!btn) return;
+          document.getElementById('inputBox').value = btn.dataset.box;
+          updateFormPreview();
+        });
+
+        document.getElementById('btnSave').addEventListener('click', () => saveCurrentForm(false));
+        document.getElementById('btnSaveNext').addEventListener('click', () => saveCurrentForm(true));
+
+        document.getElementById('btnDeleteRecord').addEventListener('click', () => {
+          openConfirmModal('記録を削除', `${selectedDate} の記録を削除しますか？`, () => {
+            delete records[selectedDate];
+            saveRecords();
+            loadDateIntoForm(selectedDate);
+            refreshAll();
+            showToast(`${selectedDate} の記録を削除しました`);
+          });
+        });
+
+        // Calendar navigation
+        function changeMonth(delta) {
+          const d = new Date(viewYear, viewMonth - 1 + delta, 1);
+          viewYear = d.getFullYear();
+          viewMonth = d.getMonth() + 1;
+          refreshAll();
+        }
+        document.getElementById('btnCalPrevMonth').addEventListener('click', () => changeMonth(-1));
+        document.getElementById('btnCalNextMonth').addEventListener('click', () => changeMonth(1));
+        document.getElementById('btnTablePrevMonth').addEventListener('click', () => changeMonth(-1));
+        document.getElementById('btnTableNextMonth').addEventListener('click', () => changeMonth(1));
+
+        document.getElementById('calendarGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-date]');
+          if (!btn) return;
+          loadDateIntoForm(btn.dataset.date);
+          renderCalendar();
+          renderTopStrip();
+        });
+
+        document.getElementById('monthlyTableBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-date]');
+          if (!tr) return;
+          loadDateIntoForm(tr.dataset.date);
+          switchTab('record');
+        });
+
+        // Stats filters
+        document.getElementById('statsYearFilter').addEventListener('change', (e) => {
+          statsYearFilter = e.target.value;
+          renderStats();
+        });
+        document.getElementById('statsMonthSelect').addEventListener('change', (e) => {
+          statsChartMonth = e.target.value;
+          renderDailyChart();
+        });
+
+        // Image export & preview modal
+        document.getElementById('btnSaveCalImg').addEventListener('click', exportCalendarImage);
+        document.getElementById('btnSaveStatsImg').addEventListener('click', () => exportStatsImage(false));
+        document.getElementById('btnSaveAllImg').addEventListener('click', () => exportStatsImage(true));
+        document.getElementById('btnClosePreviewImg').addEventListener('click', closeImagePreview);
+        document.getElementById('btnDownloadPreviewImg').addEventListener('click', () => {
+          if (!pendingPreviewBlob) return;
+          triggerDownload(pendingPreviewBlob, pendingPreviewFilename);
+          showToast(`画像を保存しました (${pendingPreviewFilename})`);
+        });
+
+        // Data export / import / reset
+        document.getElementById('btnExportJson').addEventListener('click', exportJson);
+        document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+        document.getElementById('inputImportFile').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleImportFile(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+        document.getElementById('btnResetInitial').addEventListener('click', () => {
+          openConfirmModal(
+            'すべての記録を消去',
+            '保存されているすべての記録データを消去して白紙に戻しますか？（必要に応じて事前にJSONバックアップを保存してください）',
+            () => {
+              records = {};
+              saveRecords();
+              loadDateIntoForm(formatDateObj(new Date()));
+              refreshAll();
+              showToast('すべての記録を消去しました');
+            }
+          );
+        });
+
+        // Modal controls
+        document.getElementById('btnModalCancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btnModalOk').addEventListener('click', () => {
+          const fn = pendingModalAction;
+          closeConfirmModal();
+          if (typeof fn === 'function') fn();
+        });
+      }
+
+      // Init
+      function init() {
+        loadRecords();
+        buildQuickButtons();
+        bindEvents();
+
+        const sorted = Object.keys(records).sort();
+        const latest = sorted.length > 0 ? sorted[sorted.length - 1] : formatDateObj(new Date());
+        loadDateIntoForm(latest);
+        refreshAll();
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
