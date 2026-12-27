@@ -35,33 +35,34 @@
       border-color: #f59e0b !important;
       background-color: rgba(245, 158, 11, 0.12);
     }
-    /* Export-only XL typography for crisp SNS / shared calendar images */
+    /* Export-only balanced XL typography for crisp SNS / shared calendar images */
     .cal-export-xl .cal-empty,
     .cal-export-xl .cal-cell {
-      min-height: 118px !important;
-      padding: 10px 12px !important;
+      min-height: 86px !important;
+      padding: 8px 10px !important;
+      justify-content: space-evenly !important;
     }
     .cal-export-xl .cal-day-num {
-      font-size: 20px !important;
+      font-size: 16px !important;
       line-height: 1.1 !important;
       font-weight: 800 !important;
     }
     .cal-export-xl .cal-dot {
-      width: 12px !important;
-      height: 12px !important;
+      width: 11px !important;
+      height: 11px !important;
     }
     .cal-export-xl .cal-kasumo {
-      font-size: 28px !important;
+      font-size: 22px !important;
       line-height: 1.1 !important;
       font-weight: 900 !important;
     }
     .cal-export-xl .cal-box {
-      font-size: 20px !important;
+      font-size: 16px !important;
       line-height: 1.1 !important;
       font-weight: 800 !important;
     }
     .cal-export-xl .cal-equiv {
-      font-size: 22px !important;
+      font-size: 17px !important;
       line-height: 1.15 !important;
       font-weight: 800 !important;
     }
@@ -1549,6 +1550,22 @@
           scrollX: 0,
           scrollY: -window.scrollY,
           onclone: (clonedDoc) => {
+            // Fix html2canvas vertical clipping on Japanese text inside Tailwind .truncate (overflow: hidden)
+            clonedDoc.querySelectorAll('.truncate').forEach((node) => {
+              node.classList.remove('truncate');
+              node.style.overflow = 'visible';
+              node.style.textOverflow = 'clip';
+              node.style.whiteSpace = 'nowrap';
+              node.style.lineHeight = '1.4';
+            });
+            const strip = clonedDoc.getElementById('topSummaryStrip');
+            if (strip) {
+              strip.querySelectorAll('.panel').forEach((card) => {
+                card.style.overflow = 'visible';
+                card.style.paddingTop = '12px';
+                card.style.paddingBottom = '12px';
+              });
+            }
             // Replace <select> with clean text spans so html2canvas renders labels cleanly
             clonedDoc.querySelectorAll('select').forEach((sel) => {
               const span = clonedDoc.createElement('span');
@@ -1657,34 +1674,120 @@
         }
       }
 
+      async function composeA4LandscapeToPreview(cStrip, cCal, cMonthly, cDaily, filename) {
+        // Clean A4 landscape frame: Top summary strip, Left = Calendar, Right = Monthly + Daily charts stacked
+        const W = 2400;
+        const pad = 44;
+        const gap = 28;
+        const footerH = 88;
+        const innerW = W - pad * 2;
+
+        // Top strip: full width
+        const stripScale = innerW / cStrip.width;
+        const stripH = Math.round(cStrip.height * stripScale);
+
+        // Dynamically balance column widths so Calendar height matches stacked Monthly+Daily charts height
+        const availW = innerW - gap;
+        const rCal = cCal.height / Math.max(1, cCal.width);
+        const rRight = (cMonthly.height / Math.max(1, cMonthly.width)) + (cDaily.height / Math.max(1, cDaily.width));
+        const rawLeftRatio = rRight / (rCal + rRight);
+        const leftRatio = Math.max(0.50, Math.min(0.64, rawLeftRatio));
+        const leftW = Math.floor(availW * leftRatio);
+        const rightW = availW - leftW;
+
+        const calScale = leftW / cCal.width;
+        const calH = Math.round(cCal.height * calScale);
+
+        const mScale = rightW / cMonthly.width;
+        const mH = Math.round(cMonthly.height * mScale);
+
+        const dScale = rightW / cDaily.width;
+        const dH = Math.round(cDaily.height * dScale);
+
+        const rightTotalH = mH + gap + dH;
+        const bodyH = Math.max(calH, rightTotalH);
+
+        const H = pad + stripH + gap + bodyH + 22 + footerH + pad;
+
+        const out = document.createElement('canvas');
+        out.width = W;
+        out.height = H;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, W, H);
+
+        // Draw top strip
+        ctx.drawImage(cStrip, pad, pad, innerW, stripH);
+
+        const bodyStartY = pad + stripH + gap;
+
+        // Left: Calendar (vertically centered against right column)
+        const calY = bodyStartY + Math.floor((bodyH - calH) / 2);
+        ctx.drawImage(cCal, pad, calY, leftW, calH);
+
+        // Right: Daily chart (top) + Monthly chart (bottom)
+        const rightX = pad + leftW + gap;
+        const rightStartY = bodyStartY + Math.floor((bodyH - rightTotalH) / 2);
+        ctx.drawImage(cDaily, rightX, rightStartY, rightW, dH);
+        ctx.drawImage(cMonthly, rightX, rightStartY + dH + gap, rightW, mH);
+
+        // Share footer
+        const divY = H - pad - footerH;
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pad, divY);
+        ctx.lineTo(W - pad, divY);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 22px "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('非公式ファンツール（どなたでも無料・ご自由にお使いください）', W / 2, divY + 30);
+
+        const appUrl = (window.location.protocol.startsWith('http'))
+          ? (window.location.origin + window.location.pathname)
+          : 'hafuri-lab.github.io/nikke-kasumo-log/';
+        ctx.font = '700 24px "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(appUrl, W / 2, divY + 62);
+
+        out.toBlob((blob) => {
+          if (!blob) {
+            showToast('画像の生成に失敗しました', 'error');
+            return;
+          }
+          openImagePreview(blob, filename);
+        }, 'image/png');
+      }
+
       async function exportStatsImage(includeCalendar = false) {
         if (typeof window.html2canvas !== 'function') {
           showToast('画像保存ライブラリの読み込みに失敗しました', 'error');
           return;
         }
         try {
-          showToast(includeCalendar ? 'まとめ画像を作成中…' : '統計画像を作成中…');
+          showToast(includeCalendar ? 'A4横のまとめ画像を作成中…' : '統計画像を作成中…');
           const stripEl = document.getElementById('topSummaryStrip');
           const chartsEl = document.getElementById('statsChartsRow');
           const tierEl = document.getElementById('statsBoxTierPanel');
+          const ym = `${viewYear}-${pad2(viewMonth)}`;
 
           const cStrip = await captureElementToCanvas(stripEl);
-          const exactTargetW = Math.round(cStrip.width / 2);
-          const list = [cStrip];
 
           if (includeCalendar) {
-            // Place full-width calendar directly below top summary, matching exact rendered width
+            const chartPanels = chartsEl.querySelectorAll(':scope > .panel');
+            const cMonthly = await captureElementToCanvas(chartPanels[0]);
+            const cDaily = await captureElementToCanvas(chartPanels[1]);
+            const exactTargetW = Math.round(cStrip.width / 2);
             const cCal = await captureCalendarFullWidth(exactTargetW);
-            list.push(cCal);
+            await composeA4LandscapeToPreview(cStrip, cCal, cMonthly, cDaily, `kasumo_report_${ym}.png`);
+          } else {
+            const cCharts = await captureElementToCanvas(chartsEl);
+            const cTier = await captureElementToCanvas(tierEl);
+            await composeCanvasesToPreview([cStrip, cCharts, cTier], `kasumo_stats_${ym}.png`);
           }
-
-          const cCharts = await captureElementToCanvas(chartsEl);
-          const cTier = await captureElementToCanvas(tierEl);
-          list.push(cCharts, cTier);
-
-          const ym = `${viewYear}-${pad2(viewMonth)}`;
-          const fname = includeCalendar ? `kasumo_report_${ym}.png` : `kasumo_stats_${ym}.png`;
-          await composeCanvasesToPreview(list, fname);
         } catch (err) {
           showToast('統計画像の保存に失敗しました', 'error');
         }
