@@ -1565,11 +1565,12 @@
         const pad = 32;
         const gap = 24;
         const maxWidth = Math.max(...canvases.map(c => c.width));
+        const footerH = 88;
         const totalHeight = canvases.reduce((acc, c) => acc + c.height, 0) + gap * (canvases.length - 1);
 
         const out = document.createElement('canvas');
         out.width = maxWidth + pad * 2;
-        out.height = totalHeight + pad * 2;
+        out.height = totalHeight + pad * 2 + footerH;
         const ctx = out.getContext('2d');
         ctx.fillStyle = '#090d16';
         ctx.fillRect(0, 0, out.width, out.height);
@@ -1580,6 +1581,29 @@
           ctx.drawImage(c, x, y);
           y += c.height + gap;
         }
+
+        // Subtle divider + share footer (auto current URL & free-to-use note)
+        const divY = pad + totalHeight + 18;
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pad, divY);
+        ctx.lineTo(out.width - pad, divY);
+        ctx.stroke();
+
+        const fontBase = Math.max(18, Math.min(24, Math.round(maxWidth * 0.014)));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 ${fontBase}px "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif`;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('非公式ファンツール（どなたでも無料・ご自由にお使いください）', out.width / 2, divY + 26);
+
+        const appUrl = (window.location.protocol.startsWith('http'))
+          ? (window.location.origin + window.location.pathname)
+          : 'hafuri-lab.github.io/nikke-kasumo-log/';
+        ctx.font = `700 ${fontBase + 2}px "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif`;
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(appUrl, out.width / 2, divY + 56);
 
         out.toBlob((blob) => {
           if (!blob) {
