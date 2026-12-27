@@ -191,12 +191,16 @@
     <!-- Top Compact Summary Strip -->
     <section id="topSummaryStrip" class="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
       <div class="panel rounded-xl px-3 py-2.5 min-w-0">
-        <div class="truncate text-xs font-medium text-slate-300">選択月の換算合計</div>
+        <div class="flex items-center justify-between gap-1">
+          <span class="truncate text-xs font-medium text-slate-300">選択月の換算合計</span>
+          <span id="stripMonthLabel" class="shrink-0 text-[11px] text-slate-400">-</span>
+        </div>
         <div class="mt-1 flex items-baseline gap-1">
           <span id="stripMonthEquiv" class="text-xl lg:text-2xl font-extrabold text-amber-400">0.00</span>
           <span class="text-xs text-slate-400">個</span>
         </div>
         <div id="stripMonthSub" class="mt-1 truncate text-[11px] lg:text-xs text-slate-300">直ドロ 0 / 箱 0</div>
+        <div id="stripMonthTotalExp" class="mt-0.5 truncate text-[11px] lg:text-xs text-slate-300">期待値 -</div>
       </div>
       <div class="panel rounded-xl px-3 py-2.5 min-w-0">
         <div class="flex items-center justify-between gap-1">
@@ -546,7 +550,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: DATA MANAGEMENT & NETLIFY -->
+    <!-- TAB 4: DATA MANAGEMENT & TIPS -->
     <section id="view-data" class="hidden space-y-5">
       <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
         <!-- Export -->
@@ -595,30 +599,30 @@
             </label>
 
             <button type="button" id="btnResetInitial" class="flex w-full items-center justify-between rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300 hover:bg-rose-500/20 transition">
-              <span class="flex items-center gap-2"><i data-lucide="rotate-ccw" class="h-4 w-4"></i>スプレッドシート初期データ（270日分）に戻す</span>
+              <span class="flex items-center gap-2"><i data-lucide="rotate-ccw" class="h-4 w-4"></i>すべての記録を消去（白紙に戻す）</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Netlify Deploy Guide -->
+      <!-- Usage & Data Tips -->
       <div class="panel rounded-2xl p-5">
         <h2 class="mb-2 flex items-center gap-2 text-base font-bold text-white">
           <i data-lucide="globe" class="h-4 w-4 text-emerald-400"></i>
-          <span>Netlify 公開・運用のヒント</span>
+          <span>使いかた・データ管理のヒント</span>
         </h2>
         <div class="grid grid-cols-1 gap-3 text-sm leading-relaxed text-slate-300 sm:grid-cols-3">
           <div class="panel-soft rounded-xl p-3.5">
-            <div class="mb-1 font-bold text-emerald-400">1. Netlify Drop で即公開</div>
-            <p class="text-slate-400">配布ZIPを解凍してできたフォルダ（中に <code class="text-slate-200">index.html</code>）を <span class="text-slate-200">app.netlify.com/drop</span> にドラッグ＆ドロップするだけで公開URLが発行されます。</p>
+            <div class="mb-1 font-bold text-emerald-400">1. 登録不要・無料・利用自由</div>
+            <p class="text-slate-400">ブラウザ上だけで完結する非公式ファンツールです。記録データはお使いの端末内にのみ保存され、外部へ送信されません。</p>
           </div>
           <div class="panel-soft rounded-xl p-3.5">
             <div class="mb-1 font-bold text-sky-400">2. スマホホーム画面に追加</div>
-            <p class="text-slate-400">公開URLをスマホのブラウザで開き「ホーム画面に追加」すると、アプリ感覚で毎日1タップ記録できます。</p>
+            <p class="text-slate-400">このページをスマホのブラウザで開き「ホーム画面に追加」すると、アプリ感覚で毎日すばやく記録できます。</p>
           </div>
           <div class="panel-soft rounded-xl p-3.5">
-            <div class="mb-1 font-bold text-amber-400">3. 端末間のデータ同期</div>
-            <p class="text-slate-400">データは端末ごとのブラウザに保存されるため、PC⇄スマホ間で同期したいときは JSON エクスポート／インポートをご利用ください。</p>
+            <div class="mb-1 font-bold text-amber-400">3. 端末間の同期・バックアップ</div>
+            <p class="text-slate-400">データは端末ごとのブラウザに保存されるため、PC⇄スマホ間の移行やバックアップには JSON エクスポート／インポートをご利用ください。</p>
           </div>
         </div>
       </div>
@@ -966,8 +970,10 @@
       function renderTopStrip() {
         const mStats = getMonthStats(viewYear, viewMonth);
         const aStats = getAllStats('all');
+        document.getElementById('stripMonthLabel').textContent = `${viewYear}/${pad2(viewMonth)}`;
         document.getElementById('stripMonthEquiv').textContent = mStats.equiv.toFixed(2);
-        document.getElementById('stripMonthSub').textContent = `${viewYear}年${viewMonth}月: 直ドロ ${mStats.kasumoSum} / 箱 ${mStats.boxSum.toLocaleString()}`;
+        document.getElementById('stripMonthSub').textContent = `直ドロ ${mStats.kasumoSum} / 箱 ${mStats.boxSum.toLocaleString()}`;
+        document.getElementById('stripMonthTotalExp').innerHTML = mStats.days > 0 ? formatExpectedHtml(mStats.equiv, mStats.expSum) : '期待値 -';
         document.getElementById('stripMonthAvg').textContent = mStats.avg.toFixed(2);
         document.getElementById('stripMonthDays').textContent = `記録 ${mStats.days}日`;
         document.getElementById('stripMonthExp').innerHTML = mStats.days > 0 ? formatExpectedHtml(mStats.avg, mStats.expAvg) : '期待値 -';
