@@ -35,6 +35,36 @@
       border-color: #f59e0b !important;
       background-color: rgba(245, 158, 11, 0.12);
     }
+    /* Export-only XL typography for crisp SNS / shared calendar images */
+    .cal-export-xl .cal-empty,
+    .cal-export-xl .cal-cell {
+      min-height: 118px !important;
+      padding: 10px 12px !important;
+    }
+    .cal-export-xl .cal-day-num {
+      font-size: 20px !important;
+      line-height: 1.1 !important;
+      font-weight: 800 !important;
+    }
+    .cal-export-xl .cal-dot {
+      width: 12px !important;
+      height: 12px !important;
+    }
+    .cal-export-xl .cal-kasumo {
+      font-size: 28px !important;
+      line-height: 1.1 !important;
+      font-weight: 900 !important;
+    }
+    .cal-export-xl .cal-box {
+      font-size: 20px !important;
+      line-height: 1.1 !important;
+      font-weight: 800 !important;
+    }
+    .cal-export-xl .cal-equiv {
+      font-size: 22px !important;
+      line-height: 1.15 !important;
+      font-weight: 800 !important;
+    }
     .tab-btn.active {
       background-color: #f59e0b;
       color: #090d16;
@@ -1080,7 +1110,7 @@
 
         for (let i = 0; i < startWeekday; i++) {
           const empty = document.createElement('div');
-          empty.className = 'min-h-[76px] sm:min-h-[84px] rounded-xl bg-slate-950/30';
+          empty.className = 'cal-empty min-h-[76px] sm:min-h-[84px] rounded-xl bg-slate-950/30';
           grid.appendChild(empty);
         }
 
@@ -1100,9 +1130,9 @@
 
           const dayColor = holiday || wd === 0 ? 'text-rose-400' : wd === 6 ? 'text-blue-400' : 'text-slate-200';
           let topHtml = `<div class="flex w-full items-center justify-between">
-            <span class="text-sm sm:text-base font-bold ${dayColor}">${day}</span>`;
+            <span class="cal-day-num text-sm sm:text-base font-bold ${dayColor}">${day}</span>`;
           if (rec && isRecordDouble(rec)) {
-            topHtml += `<span class="h-2.5 w-2.5 rounded-full bg-rose-500" title="2倍日"></span>`;
+            topHtml += `<span class="cal-dot h-2.5 w-2.5 rounded-full bg-rose-500" title="2倍日"></span>`;
           }
           topHtml += `</div>`;
 
@@ -1111,10 +1141,10 @@
             const eq = calcEquiv(rec.kasumo, rec.box);
             bodyHtml = `<div class="mt-1 space-y-1 leading-tight">
               <div class="flex items-baseline justify-between gap-1">
-                <span class="text-sm sm:text-base font-extrabold text-amber-400">${rec.kasumo}</span>
-                <span class="text-xs sm:text-sm font-bold text-emerald-400">${rec.box}</span>
+                <span class="cal-kasumo text-sm sm:text-base font-extrabold text-amber-400">${rec.kasumo}</span>
+                <span class="cal-box text-xs sm:text-sm font-bold text-emerald-400">${rec.box}</span>
               </div>
-              <div class="text-right text-xs sm:text-sm font-bold text-slate-200">${eq.toFixed(2)}</div>
+              <div class="cal-equiv text-right text-xs sm:text-sm font-bold text-slate-200">${eq.toFixed(2)}</div>
             </div>`;
           } else {
             bodyHtml = `<div class="mt-auto text-center text-xs text-slate-600">-</div>`;
@@ -1568,10 +1598,15 @@
         wrap.style.left = '-9999px';
         wrap.style.top = `${window.scrollY}px`;
         wrap.style.width = `${targetWidth}px`;
+        wrap.style.boxSizing = 'border-box';
         wrap.style.backgroundColor = '#090d16';
         const clone = calEl.cloneNode(true);
         clone.style.width = '100%';
+        clone.style.maxWidth = '100%';
+        clone.style.boxSizing = 'border-box';
+        clone.style.margin = '0';
         clone.classList.remove('lg:col-span-7');
+        clone.classList.add('cal-export-xl');
         wrap.appendChild(clone);
         document.body.appendChild(wrap);
         try {
@@ -1589,8 +1624,8 @@
         try {
           showToast('カレンダー画像を作成中…');
           const stripEl = document.getElementById('topSummaryStrip');
-          const targetW = Math.max(stripEl.offsetWidth || 960, 720);
-          const c = await captureCalendarFullWidth(targetW);
+          const rectW = Math.round(stripEl.getBoundingClientRect().width || stripEl.offsetWidth || 960);
+          const c = await captureCalendarFullWidth(rectW);
           const ym = `${viewYear}-${pad2(viewMonth)}`;
           await composeCanvasesToPreview([c], `kasumo_calendar_${ym}.png`);
         } catch (err) {
@@ -1608,14 +1643,14 @@
           const stripEl = document.getElementById('topSummaryStrip');
           const chartsEl = document.getElementById('statsChartsRow');
           const tierEl = document.getElementById('statsBoxTierPanel');
-          const targetW = Math.max(stripEl.offsetWidth || 1080, 960);
 
           const cStrip = await captureElementToCanvas(stripEl);
+          const exactTargetW = Math.round(cStrip.width / 2);
           const list = [cStrip];
 
           if (includeCalendar) {
-            // Place full-width calendar directly below top summary (replacing statsSummaryPanel)
-            const cCal = await captureCalendarFullWidth(targetW);
+            // Place full-width calendar directly below top summary, matching exact rendered width
+            const cCal = await captureCalendarFullWidth(exactTargetW);
             list.push(cCal);
           }
 
