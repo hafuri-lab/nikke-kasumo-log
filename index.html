@@ -12,144 +12,147 @@
     :root,
     [data-theme="default"] {
       color-scheme: dark;
+      --panel-alpha: 0.87;
       --bg-base: #090d16;
-      --panel-bg: rgba(17, 24, 39, 0.86);
+      --panel-bg: rgba(17, 24, 39, var(--panel-alpha));
       --panel-solid: #111827;
       --panel-border: #273244;
-      --panel-soft-bg: rgba(15, 23, 42, 0.84);
+      --panel-soft-bg: rgba(15, 23, 42, var(--panel-alpha));
       --panel-soft-border: #1e293b;
       --accent: #f59e0b;
       --accent-soft: rgba(245, 158, 11, 0.16);
       --accent-border: rgba(245, 158, 11, 0.45);
       --accent-glow: rgba(245, 158, 11, 0.16);
       --accent-text: #090d16;
-      --header-bg: rgba(9, 13, 22, 0.88);
+      --header-bg: rgba(9, 13, 22, var(--panel-alpha));
     }
-    [data-theme="redhood"] {
-      --bg-base: #110608;
-      --panel-bg: rgba(31, 11, 14, 0.87);
-      --panel-solid: #1f0b0e;
-      --panel-border: #591c25;
-      --panel-soft-bg: rgba(24, 8, 11, 0.85);
-      --panel-soft-border: #44151c;
-      --accent: #ef233c;
-      --accent-soft: rgba(239, 35, 60, 0.20);
-      --accent-border: rgba(239, 35, 60, 0.52);
-      --accent-glow: rgba(239, 35, 60, 0.22);
+    [data-theme="syuen"] {
+      --bg-base: #0e0916;
+      --panel-bg: rgba(26, 17, 41, var(--panel-alpha));
+      --panel-solid: #1a1129;
+      --panel-border: #6f42b5;
+      --panel-soft-bg: rgba(19, 12, 31, var(--panel-alpha));
+      --panel-soft-border: #4b2c7d;
+      --accent: #a855f7;
+      --accent-soft: rgba(168, 85, 247, 0.24);
+      --accent-border: rgba(240, 198, 92, 0.65);
+      --accent-glow: rgba(168, 85, 247, 0.28);
       --accent-text: #ffffff;
-      --header-bg: rgba(17, 6, 8, 0.90);
+      --header-bg: rgba(14, 9, 22, var(--panel-alpha));
     }
     [data-theme="marian"] {
       --bg-base: #08121f;
-      --panel-bg: rgba(15, 29, 49, 0.87);
+      --panel-bg: rgba(15, 29, 49, var(--panel-alpha));
       --panel-solid: #0f1d31;
       --panel-border: #2f5584;
-      --panel-soft-bg: rgba(11, 22, 38, 0.85);
+      --panel-soft-bg: rgba(11, 22, 38, var(--panel-alpha));
       --panel-soft-border: #224066;
       --accent: #60a5fa;
       --accent-soft: rgba(96, 165, 250, 0.20);
       --accent-border: rgba(125, 211, 252, 0.52);
       --accent-glow: rgba(96, 165, 250, 0.22);
       --accent-text: #08121f;
-      --header-bg: rgba(8, 18, 31, 0.90);
+      --header-bg: rgba(8, 18, 31, var(--panel-alpha));
     }
     [data-theme="scarlet"] {
       --bg-base: #0e0a0b;
-      --panel-bg: rgba(26, 18, 20, 0.88);
+      --panel-bg: rgba(26, 18, 20, var(--panel-alpha));
       --panel-solid: #1a1214;
       --panel-border: #5a2730;
-      --panel-soft-bg: rgba(20, 14, 16, 0.85);
+      --panel-soft-bg: rgba(20, 14, 16, var(--panel-alpha));
       --panel-soft-border: #431d24;
       --accent: #d92638;
       --accent-soft: rgba(217, 38, 56, 0.20);
       --accent-border: rgba(232, 168, 178, 0.45);
       --accent-glow: rgba(217, 38, 56, 0.18);
       --accent-text: #ffffff;
-      --header-bg: rgba(14, 10, 11, 0.90);
+      --header-bg: rgba(14, 10, 11, var(--panel-alpha));
     }
     [data-theme="dorothy"] {
-      --bg-base: #150918;
-      --panel-bg: rgba(34, 15, 40, 0.87);
-      --panel-solid: #220f28;
-      --panel-border: #6b2b6e;
-      --panel-soft-bg: rgba(26, 11, 31, 0.85);
-      --panel-soft-border: #512154;
-      --accent: #e855c0;
-      --accent-soft: rgba(232, 85, 192, 0.20);
-      --accent-border: rgba(244, 114, 208, 0.52);
-      --accent-glow: rgba(232, 85, 192, 0.22);
+      color-scheme: light;
+      --bg-base: #fdf6f9;
+      --panel-bg: rgba(255, 250, 252, var(--panel-alpha));
+      --panel-solid: #fffafd;
+      --panel-border: #f2b6cf;
+      --panel-soft-bg: rgba(253, 240, 246, var(--panel-alpha));
+      --panel-soft-border: #f5c6da;
+      --accent: #ec4899;
+      --accent-soft: rgba(236, 72, 153, 0.14);
+      --accent-border: rgba(236, 72, 153, 0.55);
+      --accent-glow: rgba(244, 114, 182, 0.24);
       --accent-text: #ffffff;
-      --header-bg: rgba(21, 9, 24, 0.90);
+      --header-bg: rgba(255, 252, 253, var(--panel-alpha));
+      --footer-text: #7c4d68;
     }
     [data-theme="liberalio"] {
       --bg-base: #0d0a16;
-      --panel-bg: rgba(23, 18, 38, 0.87);
+      --panel-bg: rgba(23, 18, 38, var(--panel-alpha));
       --panel-solid: #171226;
       --panel-border: #4e3b73;
-      --panel-soft-bg: rgba(18, 14, 30, 0.85);
+      --panel-soft-bg: rgba(18, 14, 30, var(--panel-alpha));
       --panel-soft-border: #3a2c57;
       --accent: #a78bfa;
       --accent-soft: rgba(167, 139, 250, 0.20);
       --accent-border: rgba(229, 201, 139, 0.52);
       --accent-glow: rgba(167, 139, 250, 0.20);
       --accent-text: #0d0a16;
-      --header-bg: rgba(13, 10, 22, 0.90);
+      --header-bg: rgba(13, 10, 22, var(--panel-alpha));
     }
     [data-theme="rapi"] {
       --bg-base: #10090a;
-      --panel-bg: rgba(27, 16, 18, 0.87);
+      --panel-bg: rgba(27, 16, 18, var(--panel-alpha));
       --panel-solid: #1b1012;
       --panel-border: #5b2229;
-      --panel-soft-bg: rgba(21, 12, 14, 0.85);
+      --panel-soft-bg: rgba(21, 12, 14, var(--panel-alpha));
       --panel-soft-border: #451a1f;
       --accent: #e63946;
       --accent-soft: rgba(230, 57, 70, 0.20);
       --accent-border: rgba(230, 57, 70, 0.50);
       --accent-glow: rgba(230, 57, 70, 0.20);
       --accent-text: #ffffff;
-      --header-bg: rgba(16, 9, 10, 0.90);
+      --header-bg: rgba(16, 9, 10, var(--panel-alpha));
     }
     [data-theme="anis"] {
       --bg-base: #110f05;
-      --panel-bg: rgba(30, 27, 11, 0.87);
+      --panel-bg: rgba(30, 27, 11, var(--panel-alpha));
       --panel-solid: #1e1b0b;
       --panel-border: #615517;
-      --panel-soft-bg: rgba(24, 21, 8, 0.85);
+      --panel-soft-bg: rgba(24, 21, 8, var(--panel-alpha));
       --panel-soft-border: #494012;
       --accent: #fde047;
       --accent-soft: rgba(253, 224, 71, 0.20);
       --accent-border: rgba(253, 224, 71, 0.52);
       --accent-glow: rgba(253, 224, 71, 0.22);
       --accent-text: #110f05;
-      --header-bg: rgba(17, 15, 5, 0.90);
+      --header-bg: rgba(17, 15, 5, var(--panel-alpha));
     }
     [data-theme="cinderella"] {
       --bg-base: #0b111c;
-      --panel-bg: rgba(20, 30, 46, 0.87);
+      --panel-bg: rgba(20, 30, 46, var(--panel-alpha));
       --panel-solid: #141e2e;
       --panel-border: #465d80;
-      --panel-soft-bg: rgba(15, 23, 36, 0.85);
+      --panel-soft-bg: rgba(15, 23, 36, var(--panel-alpha));
       --panel-soft-border: #334561;
       --accent: #c7dcff;
       --accent-soft: rgba(199, 220, 255, 0.18);
       --accent-border: rgba(216, 230, 255, 0.50);
       --accent-glow: rgba(180, 201, 236, 0.20);
       --accent-text: #0b111c;
-      --header-bg: rgba(11, 17, 28, 0.90);
+      --header-bg: rgba(11, 17, 28, var(--panel-alpha));
     }
     [data-theme="nayuta"] {
       --bg-base: #0b0d17;
-      --panel-bg: rgba(21, 25, 42, 0.87);
+      --panel-bg: rgba(21, 25, 42, var(--panel-alpha));
       --panel-solid: #15192a;
       --panel-border: #4d557e;
-      --panel-soft-bg: rgba(16, 19, 33, 0.85);
+      --panel-soft-bg: rgba(16, 19, 33, var(--panel-alpha));
       --panel-soft-border: #394063;
       --accent: #9ab0f5;
       --accent-soft: rgba(154, 176, 245, 0.19);
       --accent-border: rgba(216, 190, 124, 0.52);
       --accent-glow: rgba(154, 176, 245, 0.20);
       --accent-text: #0b0d17;
-      --header-bg: rgba(11, 13, 23, 0.90);
+      --header-bg: rgba(11, 13, 23, var(--panel-alpha));
     }
     body {
       font-family: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
@@ -158,6 +161,86 @@
         radial-gradient(circle at top right, var(--accent-glow), transparent 48%);
       background-attachment: fixed;
       color: #e2e8f0;
+    }
+    [data-theme="syuen"] body {
+      background-image:
+        radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.30), transparent 44%),
+        radial-gradient(circle at 12% 18%, rgba(125, 211, 252, 0.11), transparent 38%),
+        radial-gradient(circle at 80% 88%, rgba(240, 198, 92, 0.12), transparent 40%);
+    }
+    [data-theme="syuen"] .panel {
+      box-shadow: inset 0 1px 0 rgba(203, 213, 245, 0.08), 0 8px 24px rgba(10, 4, 22, 0.42);
+    }
+    [data-theme="dorothy"] body {
+      color: #3f1d32;
+      background-image:
+        radial-gradient(circle at 86% 10%, rgba(244, 114, 182, 0.26), transparent 46%),
+        radial-gradient(circle at 14% 16%, rgba(255, 255, 255, 0.90), transparent 42%),
+        radial-gradient(circle at 75% 88%, rgba(232, 121, 249, 0.14), transparent 44%);
+    }
+    [data-theme="dorothy"] .panel {
+      box-shadow: 0 6px 22px rgba(219, 112, 160, 0.14);
+    }
+    [data-theme="dorothy"] .text-white { color: #36172a !important; }
+    [data-theme="dorothy"] .text-slate-100,
+    [data-theme="dorothy"] .text-slate-200 { color: #472138 !important; }
+    [data-theme="dorothy"] .text-slate-300 { color: #5f314b !important; }
+    [data-theme="dorothy"] .text-slate-400 { color: #7c4d68 !important; }
+    [data-theme="dorothy"] .text-slate-500 { color: #996985 !important; }
+    [data-theme="dorothy"] .text-amber-300,
+    [data-theme="dorothy"] .text-amber-400 { color: #be185d !important; }
+    [data-theme="dorothy"] .text-emerald-300,
+    [data-theme="dorothy"] .text-emerald-400 { color: #047857 !important; }
+    [data-theme="dorothy"] .text-sky-300,
+    [data-theme="dorothy"] .text-sky-400 { color: #0369a1 !important; }
+    [data-theme="dorothy"] .text-rose-300,
+    [data-theme="dorothy"] .text-rose-400 { color: #be123c !important; }
+    [data-theme="dorothy"] .bg-slate-900,
+    [data-theme="dorothy"] .bg-slate-900\/70,
+    [data-theme="dorothy"] .bg-slate-900\/60,
+    [data-theme="dorothy"] .bg-slate-800\/80,
+    [data-theme="dorothy"] .bg-slate-800 {
+      background-color: rgba(255, 245, 249, 0.92) !important;
+    }
+    [data-theme="dorothy"] .border-slate-700,
+    [data-theme="dorothy"] .border-slate-700\/80,
+    [data-theme="dorothy"] .border-slate-700\/60,
+    [data-theme="dorothy"] .border-slate-600 {
+      border-color: #efb8d0 !important;
+    }
+    [data-theme="dorothy"] select,
+    [data-theme="dorothy"] input[type="text"],
+    [data-theme="dorothy"] input[type="number"],
+    [data-theme="dorothy"] input[type="date"],
+    [data-theme="dorothy"] textarea {
+      background-color: #fffafd !important;
+      color: #36172a !important;
+      border-color: #eab3cb !important;
+    }
+    [data-theme="dorothy"] .cal-cell,
+    [data-theme="dorothy"] .cal-empty {
+      background-color: rgba(255, 250, 252, var(--panel-alpha));
+      border-color: #f3c4d8;
+    }
+    [data-theme="dorothy"] .cal-cell:hover {
+      background-color: rgba(252, 231, 243, 0.9);
+      border-color: #ec4899;
+    }
+    [data-theme="dorothy"] .theme-btn:not(.active) {
+      background-color: #fffafd !important;
+      color: #472138 !important;
+      border-color: #f0bdd3 !important;
+    }
+    [data-theme="dorothy"] .theme-btn.active,
+    [data-theme="dorothy"] .bg-fit-btn.active {
+      background-color: rgba(236, 72, 153, 0.14) !important;
+      color: #9d174d !important;
+      border-color: #ec4899 !important;
+    }
+    [data-theme="dorothy"] .bg-fit-btn:not(.active) {
+      background-color: #fffafd !important;
+      color: #5f314b !important;
+      border-color: #f0bdd3 !important;
     }
     #customBgLayer {
       position: fixed;
@@ -794,9 +877,9 @@
             <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#f59e0b;"></span>
             <span class="truncate">標準</span>
           </button>
-          <button type="button" data-theme-id="redhood" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
-            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#ef233c;"></span>
-            <span class="truncate">レッドフード</span>
+          <button type="button" data-theme-id="syuen" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-amber-200/50" style="background:linear-gradient(135deg, #a855f7 55%, #f0c65c 100%);"></span>
+            <span class="truncate">シュエン</span>
           </button>
           <button type="button" data-theme-id="marian" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
             <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#60a5fa;"></span>
@@ -807,7 +890,7 @@
             <span class="truncate">紅蓮：BS</span>
           </button>
           <button type="button" data-theme-id="dorothy" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
-            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#e855c0;"></span>
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-pink-300/80" style="background:linear-gradient(135deg, #ffffff 42%, #f472b6 100%);"></span>
             <span class="truncate">ドロシー</span>
           </button>
           <button type="button" data-theme-id="liberalio" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
@@ -830,6 +913,13 @@
             <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#9ab0f5;"></span>
             <span class="truncate">ナユタ</span>
           </button>
+        </div>
+        <div class="mt-3 panel-soft rounded-xl p-2.5 sm:max-w-sm">
+          <div class="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-400">
+            <span>下地の濃さ（パネル透明度）</span>
+            <span id="panelAlphaLabel" class="text-slate-200">87%</span>
+          </div>
+          <input type="range" id="rangePanelAlpha" min="20" max="100" step="1" value="87" class="w-full accent-amber-400" />
         </div>
 
         <!-- Custom Local Background Image -->
@@ -964,7 +1054,7 @@
 
       const STORAGE_KEY = 'nikke_kasumo_tracker_public_v1';
       const PREFS_KEY = 'nikke_kasumo_tracker_public_prefs_v1';
-      const VALID_THEMES = ['default', 'redhood', 'marian', 'scarlet', 'dorothy', 'liberalio', 'rapi', 'anis', 'cinderella', 'nayuta'];
+      const VALID_THEMES = ['default', 'syuen', 'marian', 'scarlet', 'dorothy', 'liberalio', 'rapi', 'anis', 'cinderella', 'nayuta'];
       const BG_KEY = 'nikke_kasumo_tracker_public_bg_v1';
       let customBg = { dataUrl: '', fit: 'contain', scale: 100, posX: 50, posY: 50, opacity: 45, blur: 0, includeInExport: false };
       const DOUBLE_BOX_VALUES = new Set([222, 300, 500]);
@@ -1003,7 +1093,7 @@
 
       // App State
       let records = {};
-      let userPrefs = { boss: 'kraken', stage: 9, baseRuns: 3 };
+      let userPrefs = { boss: 'kraken', stage: 9, baseRuns: 3, theme: 'default', panelAlpha: 87 };
       let currentBoss = 'kraken';
       let currentStage = 9;
       let currentBaseRuns = 3;
@@ -1013,7 +1103,7 @@
       let selectedDate = '';
       let viewYear = 2026;
       let viewMonth = 12; // 1..12
-      let statsYearFilter = 'all';
+      let statsYearFilter = 'auto';
       let statsChartMonth = '';
       let chartMonthlyInstance = null;
       let chartDailyInstance = null;
@@ -1102,9 +1192,10 @@
               const boss = p.boss === 'gear' ? 'gear' : 'kraken';
               const stage = STAGE_TABLE[Number(p.stage)] ? Number(p.stage) : 9;
               const baseRuns = [3, 4, 5].includes(Number(p.baseRuns)) ? Number(p.baseRuns) : 3;
-              const rawTheme = p.theme === 'modernia' ? 'marian' : p.theme;
+              const rawTheme = p.theme === 'modernia' ? 'marian' : (p.theme === 'redhood' ? 'syuen' : p.theme);
               const theme = VALID_THEMES.includes(rawTheme) ? rawTheme : 'default';
-              userPrefs = { boss, stage, baseRuns, theme };
+              const panelAlpha = Math.min(100, Math.max(20, p.panelAlpha !== undefined ? Number(p.panelAlpha) : 87));
+              userPrefs = { boss, stage, baseRuns, theme, panelAlpha };
             }
           }
         } catch (e) {
@@ -1126,6 +1217,16 @@
         document.querySelectorAll('.theme-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.themeId === valid);
         });
+      }
+
+      function applyPanelAlpha(alphaPct) {
+        const pct = Math.min(100, Math.max(20, Number(alphaPct)));
+        const valid = Number.isFinite(pct) ? pct : 87;
+        document.documentElement.style.setProperty('--panel-alpha', (valid / 100).toFixed(2));
+        const r = document.getElementById('rangePanelAlpha');
+        const lbl = document.getElementById('panelAlphaLabel');
+        if (r) r.value = String(valid);
+        if (lbl) lbl.textContent = `${valid}%`;
       }
 
       function loadCustomBg() {
@@ -1699,7 +1800,17 @@
           opt.textContent = `${y}年`;
           yearSel.appendChild(opt);
         }
-        yearSel.value = years.includes(currentYearVal) ? currentYearVal : 'all';
+        const currentCalYear = String(new Date().getFullYear());
+        if (currentYearVal === 'auto') {
+          if (years.includes(currentCalYear)) {
+            statsYearFilter = currentCalYear;
+          } else if (years.length > 0) {
+            statsYearFilter = years[years.length - 1];
+          } else {
+            statsYearFilter = 'all';
+          }
+        }
+        yearSel.value = (statsYearFilter === 'all' || years.includes(statsYearFilter)) ? statsYearFilter : 'all';
         statsYearFilter = yearSel.value;
 
         // Populate month selector for daily chart
@@ -2005,7 +2116,8 @@
         return {
           bgBase: cs.getPropertyValue('--bg-base').trim() || '#090d16',
           panelBorder: cs.getPropertyValue('--panel-border').trim() || '#1f2937',
-          accent: cs.getPropertyValue('--accent').trim() || '#38bdf8'
+          accent: cs.getPropertyValue('--accent').trim() || '#38bdf8',
+          footerText: cs.getPropertyValue('--footer-text').trim() || '#94a3b8'
         };
       }
 
@@ -2132,7 +2244,7 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = `600 ${fontBase}px "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif`;
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = tp.footerText;
         ctx.fillText('非公式ファンツール（どなたでも無料・ご自由にお使いください）', out.width / 2, divY + 26);
 
         const appUrl = (window.location.protocol.startsWith('http'))
@@ -2262,7 +2374,7 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = '600 22px "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif';
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = tp.footerText;
         ctx.fillText('非公式ファンツール（どなたでも無料・ご自由にお使いください）', W / 2, divY + 30);
 
         const appUrl = (window.location.protocol.startsWith('http'))
@@ -2684,6 +2796,14 @@
           });
           rangeBl.addEventListener('change', saveCustomBg);
         }
+        const rangePa = document.getElementById('rangePanelAlpha');
+        if (rangePa) {
+          rangePa.addEventListener('input', () => {
+            userPrefs.panelAlpha = Number(rangePa.value);
+            applyPanelAlpha(userPrefs.panelAlpha);
+          });
+          rangePa.addEventListener('change', savePrefs);
+        }
         const chkExp = document.getElementById('chkExportBg');
         if (chkExp) {
           chkExp.addEventListener('change', () => {
@@ -2697,6 +2817,7 @@
       function init() {
         loadPrefs();
         applyTheme(userPrefs.theme || 'default');
+        applyPanelAlpha(userPrefs.panelAlpha !== undefined ? userPrefs.panelAlpha : 87);
         loadCustomBg();
         applyCustomBg();
         loadRecords();
