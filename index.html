@@ -9,21 +9,193 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
-    :root {
+    :root,
+    [data-theme="default"] {
       color-scheme: dark;
+      --bg-base: #090d16;
+      --panel-bg: rgba(17, 24, 39, 0.86);
+      --panel-solid: #111827;
+      --panel-border: #273244;
+      --panel-soft-bg: rgba(15, 23, 42, 0.84);
+      --panel-soft-border: #1e293b;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-border: rgba(245, 158, 11, 0.45);
+      --accent-glow: rgba(245, 158, 11, 0.16);
+      --accent-text: #090d16;
+      --header-bg: rgba(9, 13, 22, 0.88);
+    }
+    [data-theme="redhood"] {
+      --bg-base: #110608;
+      --panel-bg: rgba(31, 11, 14, 0.87);
+      --panel-solid: #1f0b0e;
+      --panel-border: #591c25;
+      --panel-soft-bg: rgba(24, 8, 11, 0.85);
+      --panel-soft-border: #44151c;
+      --accent: #ef233c;
+      --accent-soft: rgba(239, 35, 60, 0.20);
+      --accent-border: rgba(239, 35, 60, 0.52);
+      --accent-glow: rgba(239, 35, 60, 0.22);
+      --accent-text: #ffffff;
+      --header-bg: rgba(17, 6, 8, 0.90);
+    }
+    [data-theme="marian"] {
+      --bg-base: #08121f;
+      --panel-bg: rgba(15, 29, 49, 0.87);
+      --panel-solid: #0f1d31;
+      --panel-border: #2f5584;
+      --panel-soft-bg: rgba(11, 22, 38, 0.85);
+      --panel-soft-border: #224066;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.20);
+      --accent-border: rgba(125, 211, 252, 0.52);
+      --accent-glow: rgba(96, 165, 250, 0.22);
+      --accent-text: #08121f;
+      --header-bg: rgba(8, 18, 31, 0.90);
+    }
+    [data-theme="scarlet"] {
+      --bg-base: #0e0a0b;
+      --panel-bg: rgba(26, 18, 20, 0.88);
+      --panel-solid: #1a1214;
+      --panel-border: #5a2730;
+      --panel-soft-bg: rgba(20, 14, 16, 0.85);
+      --panel-soft-border: #431d24;
+      --accent: #d92638;
+      --accent-soft: rgba(217, 38, 56, 0.20);
+      --accent-border: rgba(232, 168, 178, 0.45);
+      --accent-glow: rgba(217, 38, 56, 0.18);
+      --accent-text: #ffffff;
+      --header-bg: rgba(14, 10, 11, 0.90);
+    }
+    [data-theme="dorothy"] {
+      --bg-base: #150918;
+      --panel-bg: rgba(34, 15, 40, 0.87);
+      --panel-solid: #220f28;
+      --panel-border: #6b2b6e;
+      --panel-soft-bg: rgba(26, 11, 31, 0.85);
+      --panel-soft-border: #512154;
+      --accent: #e855c0;
+      --accent-soft: rgba(232, 85, 192, 0.20);
+      --accent-border: rgba(244, 114, 208, 0.52);
+      --accent-glow: rgba(232, 85, 192, 0.22);
+      --accent-text: #ffffff;
+      --header-bg: rgba(21, 9, 24, 0.90);
+    }
+    [data-theme="liberalio"] {
+      --bg-base: #0d0a16;
+      --panel-bg: rgba(23, 18, 38, 0.87);
+      --panel-solid: #171226;
+      --panel-border: #4e3b73;
+      --panel-soft-bg: rgba(18, 14, 30, 0.85);
+      --panel-soft-border: #3a2c57;
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.20);
+      --accent-border: rgba(229, 201, 139, 0.52);
+      --accent-glow: rgba(167, 139, 250, 0.20);
+      --accent-text: #0d0a16;
+      --header-bg: rgba(13, 10, 22, 0.90);
+    }
+    [data-theme="rapi"] {
+      --bg-base: #10090a;
+      --panel-bg: rgba(27, 16, 18, 0.87);
+      --panel-solid: #1b1012;
+      --panel-border: #5b2229;
+      --panel-soft-bg: rgba(21, 12, 14, 0.85);
+      --panel-soft-border: #451a1f;
+      --accent: #e63946;
+      --accent-soft: rgba(230, 57, 70, 0.20);
+      --accent-border: rgba(230, 57, 70, 0.50);
+      --accent-glow: rgba(230, 57, 70, 0.20);
+      --accent-text: #ffffff;
+      --header-bg: rgba(16, 9, 10, 0.90);
+    }
+    [data-theme="anis"] {
+      --bg-base: #110f05;
+      --panel-bg: rgba(30, 27, 11, 0.87);
+      --panel-solid: #1e1b0b;
+      --panel-border: #615517;
+      --panel-soft-bg: rgba(24, 21, 8, 0.85);
+      --panel-soft-border: #494012;
+      --accent: #fde047;
+      --accent-soft: rgba(253, 224, 71, 0.20);
+      --accent-border: rgba(253, 224, 71, 0.52);
+      --accent-glow: rgba(253, 224, 71, 0.22);
+      --accent-text: #110f05;
+      --header-bg: rgba(17, 15, 5, 0.90);
+    }
+    [data-theme="cinderella"] {
+      --bg-base: #0b111c;
+      --panel-bg: rgba(20, 30, 46, 0.87);
+      --panel-solid: #141e2e;
+      --panel-border: #465d80;
+      --panel-soft-bg: rgba(15, 23, 36, 0.85);
+      --panel-soft-border: #334561;
+      --accent: #c7dcff;
+      --accent-soft: rgba(199, 220, 255, 0.18);
+      --accent-border: rgba(216, 230, 255, 0.50);
+      --accent-glow: rgba(180, 201, 236, 0.20);
+      --accent-text: #0b111c;
+      --header-bg: rgba(11, 17, 28, 0.90);
+    }
+    [data-theme="nayuta"] {
+      --bg-base: #0b0d17;
+      --panel-bg: rgba(21, 25, 42, 0.87);
+      --panel-solid: #15192a;
+      --panel-border: #4d557e;
+      --panel-soft-bg: rgba(16, 19, 33, 0.85);
+      --panel-soft-border: #394063;
+      --accent: #9ab0f5;
+      --accent-soft: rgba(154, 176, 245, 0.19);
+      --accent-border: rgba(216, 190, 124, 0.52);
+      --accent-glow: rgba(154, 176, 245, 0.20);
+      --accent-text: #0b0d17;
+      --header-bg: rgba(11, 13, 23, 0.90);
     }
     body {
       font-family: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
-      background-color: #090d16;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at top right, var(--accent-glow), transparent 48%);
+      background-attachment: fixed;
       color: #e2e8f0;
     }
+    #customBgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: contain;
+      opacity: 0;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+    header {
+      background-color: var(--header-bg) !important;
+      border-color: var(--panel-border) !important;
+      backdrop-filter: blur(8px);
+    }
     .panel {
-      background-color: #111827;
-      border: 1px solid #1f2937;
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(6px);
     }
     .panel-soft {
-      background-color: #0f172a;
-      border: 1px solid #1e293b;
+      background-color: var(--panel-soft-bg);
+      border: 1px solid var(--panel-soft-border);
+    }
+    .theme-accent-box {
+      background-color: var(--accent-soft) !important;
+      border-color: var(--accent-border) !important;
+      color: var(--accent) !important;
+    }
+    .theme-btn.active,
+    .bg-fit-btn.active,
+    .bg-pos-btn.active {
+      border-color: var(--accent) !important;
+      background-color: var(--accent-soft) !important;
+      color: #ffffff !important;
+      font-weight: 700;
     }
     .cal-cell {
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
@@ -32,8 +204,8 @@
       background-color: #1e293b;
     }
     .cal-cell.selected {
-      border-color: #f59e0b !important;
-      background-color: rgba(245, 158, 11, 0.12);
+      border-color: var(--accent) !important;
+      background-color: var(--accent-soft);
     }
     /* Export-only balanced XL typography for crisp SNS / shared calendar images */
     .cal-export-xl .cal-empty,
@@ -115,14 +287,14 @@
       margin-top: 3px !important;
     }
     .tab-btn.active {
-      background-color: #f59e0b;
-      color: #090d16;
+      background-color: var(--accent);
+      color: var(--accent-text);
       font-weight: 700;
     }
     .quick-btn.active {
-      background-color: #f59e0b;
-      color: #090d16;
-      border-color: #f59e0b;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
       font-weight: 700;
     }
     .quick-box-btn.active {
@@ -152,11 +324,12 @@
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <div id="customBgLayer" data-html2canvas-ignore="true" aria-hidden="true"></div>
   <!-- Header -->
   <header class="border-b border-slate-800 bg-[#090d16]">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
       <div class="flex items-center gap-2.5">
-        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400">
+        <div class="theme-accent-box flex h-9 w-9 items-center justify-center rounded-lg border">
           <i data-lucide="cpu" class="h-5 w-5"></i>
         </div>
         <div>
@@ -471,6 +644,10 @@
               <i data-lucide="images" class="h-3.5 w-3.5"></i>
               <span>全部まとめて保存</span>
             </button>
+            <label data-html2canvas-ignore="true" class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/60 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500 transition" title="チェックすると出力画像にも設定中の背景画像を含めます">
+              <input type="checkbox" id="chkExportBg" class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-800 accent-emerald-400" />
+              <span>背景も出力</span>
+            </label>
           </div>
         </div>
 
@@ -605,6 +782,119 @@
         </div>
       </div>
 
+      <!-- Theme Color Selector -->
+      <div class="panel rounded-2xl p-5">
+        <h2 class="mb-2 flex items-center gap-2 text-base font-bold text-white">
+          <i data-lucide="palette" class="h-4 w-4" style="color: var(--accent);"></i>
+          <span>イメージカラー設定</span>
+        </h2>
+        <p class="mb-3 text-xs sm:text-sm text-slate-400">お好みのカラーテーマに切り替えられます（選択はこの端末のブラウザに保存されます）。</p>
+        <div id="themeSelectorGrid" class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <button type="button" data-theme-id="default" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#f59e0b;"></span>
+            <span class="truncate">標準</span>
+          </button>
+          <button type="button" data-theme-id="redhood" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#ef233c;"></span>
+            <span class="truncate">レッドフード</span>
+          </button>
+          <button type="button" data-theme-id="marian" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#60a5fa;"></span>
+            <span class="truncate">マリアン</span>
+          </button>
+          <button type="button" data-theme-id="scarlet" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#d92638;"></span>
+            <span class="truncate">紅蓮：BS</span>
+          </button>
+          <button type="button" data-theme-id="dorothy" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#e855c0;"></span>
+            <span class="truncate">ドロシー</span>
+          </button>
+          <button type="button" data-theme-id="liberalio" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#a78bfa;"></span>
+            <span class="truncate">リバーレリオ</span>
+          </button>
+          <button type="button" data-theme-id="rapi" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#e63946;"></span>
+            <span class="truncate">ラピ</span>
+          </button>
+          <button type="button" data-theme-id="anis" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#fde047;"></span>
+            <span class="truncate">アニス</span>
+          </button>
+          <button type="button" data-theme-id="cinderella" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#c7dcff;"></span>
+            <span class="truncate">シンデレラ</span>
+          </button>
+          <button type="button" data-theme-id="nayuta" class="theme-btn flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-left text-xs sm:text-sm text-slate-200 hover:border-slate-500 transition">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/20" style="background:#9ab0f5;"></span>
+            <span class="truncate">ナユタ</span>
+          </button>
+        </div>
+
+        <!-- Custom Local Background Image -->
+        <div class="mt-4 border-t border-slate-700/60 pt-4">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm font-bold text-white">
+              <i data-lucide="image" class="h-4 w-4" style="color: var(--accent);"></i>
+              <span>背景画像（この端末のみ保存）</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer rounded-lg border border-slate-600 bg-slate-800/80 px-3 py-1.5 text-xs font-bold text-slate-100 hover:bg-slate-700 transition">
+                <span>画像を選択</span>
+                <input type="file" id="inputBgImage" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="btnClearBgImage" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition">解除</button>
+            </div>
+          </div>
+          <p class="mb-3 text-[11px] sm:text-xs text-slate-400">画像はこの端末のブラウザ内にのみ保存され、外部へ送信されません。出力画像に含めるかは「統計」タブの「背景も出力」チェックで切り替えられます（初期設定はオフ）。</p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="panel-soft rounded-xl p-2.5">
+              <div class="mb-1.5 text-[11px] font-medium text-slate-400">表示サイズ</div>
+              <div class="flex gap-1">
+                <button type="button" data-bg-fit="contain" class="bg-fit-btn flex-1 rounded-md border border-slate-700 bg-slate-900/70 px-2 py-1 text-[11px] font-bold text-slate-300 transition">全体</button>
+                <button type="button" data-bg-fit="cover" class="bg-fit-btn flex-1 rounded-md border border-slate-700 bg-slate-900/70 px-2 py-1 text-[11px] font-bold text-slate-300 transition">全面</button>
+              </div>
+            </div>
+            <div class="panel-soft rounded-xl p-2.5">
+              <div class="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-400">
+                <span>拡大縮小</span>
+                <span id="bgScaleLabel" class="text-slate-200">100%</span>
+              </div>
+              <input type="range" id="rangeBgScale" min="50" max="250" step="5" value="100" class="w-full accent-amber-400" />
+            </div>
+            <div class="panel-soft rounded-xl p-2.5">
+              <div class="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-400">
+                <span>左右位置</span>
+                <span id="bgPosXLabel" class="text-slate-200">50%</span>
+              </div>
+              <input type="range" id="rangeBgPosX" min="0" max="100" value="50" class="w-full accent-amber-400" />
+            </div>
+            <div class="panel-soft rounded-xl p-2.5">
+              <div class="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-400">
+                <span>上下位置</span>
+                <span id="bgPosYLabel" class="text-slate-200">50%</span>
+              </div>
+              <input type="range" id="rangeBgPosY" min="0" max="100" value="50" class="w-full accent-amber-400" />
+            </div>
+            <div class="panel-soft rounded-xl p-2.5">
+              <div class="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-400">
+                <span>濃さ</span>
+                <span id="bgOpacityLabel" class="text-slate-200">45%</span>
+              </div>
+              <input type="range" id="rangeBgOpacity" min="10" max="100" value="45" class="w-full accent-amber-400" />
+            </div>
+            <div class="panel-soft rounded-xl p-2.5">
+              <div class="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-400">
+                <span>ぼかし</span>
+                <span id="bgBlurLabel" class="text-slate-200">0px</span>
+              </div>
+              <input type="range" id="rangeBgBlur" min="0" max="16" value="0" class="w-full accent-amber-400" />
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Usage & Data Tips -->
       <div class="panel rounded-2xl p-5">
         <h2 class="mb-2 flex items-center gap-2 text-base font-bold text-white">
@@ -674,6 +964,9 @@
 
       const STORAGE_KEY = 'nikke_kasumo_tracker_public_v1';
       const PREFS_KEY = 'nikke_kasumo_tracker_public_prefs_v1';
+      const VALID_THEMES = ['default', 'redhood', 'marian', 'scarlet', 'dorothy', 'liberalio', 'rapi', 'anis', 'cinderella', 'nayuta'];
+      const BG_KEY = 'nikke_kasumo_tracker_public_bg_v1';
+      let customBg = { dataUrl: '', fit: 'contain', scale: 100, posX: 50, posY: 50, opacity: 45, blur: 0, includeInExport: false };
       const DOUBLE_BOX_VALUES = new Set([222, 300, 500]);
       const BOX_AVG_MODULES = 1.309037; // 1*0.700963 + 2*0.289037 + 3*0.01
       const STAGE_TABLE = {
@@ -809,7 +1102,9 @@
               const boss = p.boss === 'gear' ? 'gear' : 'kraken';
               const stage = STAGE_TABLE[Number(p.stage)] ? Number(p.stage) : 9;
               const baseRuns = [3, 4, 5].includes(Number(p.baseRuns)) ? Number(p.baseRuns) : 3;
-              userPrefs = { boss, stage, baseRuns };
+              const rawTheme = p.theme === 'modernia' ? 'marian' : p.theme;
+              const theme = VALID_THEMES.includes(rawTheme) ? rawTheme : 'default';
+              userPrefs = { boss, stage, baseRuns, theme };
             }
           }
         } catch (e) {
@@ -823,6 +1118,125 @@
         } catch (e) {
           // Ignore storage error
         }
+      }
+
+      function applyTheme(themeId) {
+        const valid = VALID_THEMES.includes(themeId) ? themeId : 'default';
+        document.documentElement.setAttribute('data-theme', valid);
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeId === valid);
+        });
+      }
+
+      function loadCustomBg() {
+        try {
+          const raw = localStorage.getItem(BG_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              const legacyY = p.pos === 'top' ? 0 : p.pos === 'bottom' ? 100 : 50;
+              customBg = {
+                dataUrl: typeof p.dataUrl === 'string' ? p.dataUrl : '',
+                fit: p.fit === 'cover' ? 'cover' : 'contain',
+                scale: Math.min(250, Math.max(50, p.scale !== undefined ? Number(p.scale) : 100)),
+                posX: Math.min(100, Math.max(0, p.posX !== undefined ? Number(p.posX) : 50)),
+                posY: Math.min(100, Math.max(0, p.posY !== undefined ? Number(p.posY) : legacyY)),
+                opacity: Math.min(100, Math.max(10, Number(p.opacity) || 45)),
+                blur: Math.min(16, Math.max(0, Number(p.blur) || 0)),
+                includeInExport: Boolean(p.includeInExport)
+              };
+            }
+          }
+        } catch (e) {
+          // Ignore storage error
+        }
+      }
+
+      function saveCustomBg() {
+        try {
+          if (!customBg.dataUrl) {
+            localStorage.removeItem(BG_KEY);
+          } else {
+            localStorage.setItem(BG_KEY, JSON.stringify(customBg));
+          }
+          return true;
+        } catch (e) {
+          showToast('画像サイズが大きすぎるため保存できませんでした', 'error');
+          return false;
+        }
+      }
+
+      function applyCustomBg() {
+        const layer = document.getElementById('customBgLayer');
+        if (layer) {
+          if (customBg.dataUrl) {
+            layer.style.backgroundImage = `url("${customBg.dataUrl}")`;
+            layer.style.backgroundSize = customBg.fit;
+            layer.style.backgroundPosition = `${customBg.posX}% ${customBg.posY}%`;
+            layer.style.transformOrigin = `${customBg.posX}% ${customBg.posY}%`;
+            layer.style.transform = customBg.scale !== 100 ? `scale(${customBg.scale / 100})` : 'none';
+            layer.style.opacity = String(customBg.opacity / 100);
+            layer.style.filter = customBg.blur > 0 ? `blur(${customBg.blur}px)` : 'none';
+          } else {
+            layer.style.backgroundImage = 'none';
+            layer.style.transform = 'none';
+            layer.style.opacity = '0';
+            layer.style.filter = 'none';
+          }
+        }
+        document.querySelectorAll('.bg-fit-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.bgFit === customBg.fit);
+        });
+        const scRange = document.getElementById('rangeBgScale');
+        const scLabel = document.getElementById('bgScaleLabel');
+        if (scRange) scRange.value = String(customBg.scale);
+        if (scLabel) scLabel.textContent = `${customBg.scale}%`;
+        const pxRange = document.getElementById('rangeBgPosX');
+        const pxLabel = document.getElementById('bgPosXLabel');
+        if (pxRange) pxRange.value = String(customBg.posX);
+        if (pxLabel) pxLabel.textContent = `${customBg.posX}%`;
+        const pyRange = document.getElementById('rangeBgPosY');
+        const pyLabel = document.getElementById('bgPosYLabel');
+        if (pyRange) pyRange.value = String(customBg.posY);
+        if (pyLabel) pyLabel.textContent = `${customBg.posY}%`;
+        const opRange = document.getElementById('rangeBgOpacity');
+        const opLabel = document.getElementById('bgOpacityLabel');
+        if (opRange) opRange.value = String(customBg.opacity);
+        if (opLabel) opLabel.textContent = `${customBg.opacity}%`;
+        const blRange = document.getElementById('rangeBgBlur');
+        const blLabel = document.getElementById('bgBlurLabel');
+        if (blRange) blRange.value = String(customBg.blur);
+        if (blLabel) blLabel.textContent = `${customBg.blur}px`;
+        const chkExp = document.getElementById('chkExportBg');
+        if (chkExp) chkExp.checked = Boolean(customBg.includeInExport);
+      }
+
+      function compressImageFile(file, maxEdge = 1600, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('read failed'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('image decode failed'));
+            img.onload = () => {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (Math.max(w, h) > maxEdge) {
+                const scale = maxEdge / Math.max(w, h);
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
       }
 
       function formatExpectedHtml(actualAvg, expectedAvg) {
@@ -1586,15 +2000,74 @@
         modal.classList.remove('flex');
       }
 
+      function getActiveThemePalette() {
+        const cs = getComputedStyle(document.documentElement);
+        return {
+          bgBase: cs.getPropertyValue('--bg-base').trim() || '#090d16',
+          panelBorder: cs.getPropertyValue('--panel-border').trim() || '#1f2937',
+          accent: cs.getPropertyValue('--accent').trim() || '#38bdf8'
+        };
+      }
+
+      function drawCustomBgOnCanvas(ctx, W, H) {
+        return new Promise((resolve) => {
+          if (!customBg.includeInExport || !customBg.dataUrl) {
+            resolve();
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            const iw = img.naturalWidth || img.width;
+            const ih = img.naturalHeight || img.height;
+            if (!iw || !ih) { resolve(); return; }
+            const imgRatio = iw / ih;
+            const canvasRatio = W / H;
+            let baseW, baseH;
+            if (customBg.fit === 'cover') {
+              if (imgRatio > canvasRatio) { baseH = H; baseW = H * imgRatio; }
+              else { baseW = W; baseH = W / imgRatio; }
+            } else {
+              if (imgRatio > canvasRatio) { baseW = W; baseH = W / imgRatio; }
+              else { baseH = H; baseW = H * imgRatio; }
+            }
+            const px = (customBg.posX !== undefined ? customBg.posX : 50) / 100;
+            const py = (customBg.posY !== undefined ? customBg.posY : 50) / 100;
+            const bx = (W - baseW) * px;
+            const by = (H - baseH) * py;
+            const scale = (customBg.scale !== undefined ? customBg.scale : 100) / 100;
+            const originX = W * px;
+            const originY = H * py;
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, Math.max(0.1, (customBg.opacity || 45) / 100));
+            if (customBg.blur > 0 && 'filter' in ctx) {
+              ctx.filter = `blur(${customBg.blur}px)`;
+            }
+            ctx.translate(originX, originY);
+            ctx.scale(scale, scale);
+            ctx.translate(-originX, -originY);
+            ctx.drawImage(img, bx, by, baseW, baseH);
+            ctx.restore();
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = customBg.dataUrl;
+        });
+      }
+
       async function captureElementToCanvas(el) {
+        const tp = getActiveThemePalette();
+        const useTransparentBg = Boolean(customBg.includeInExport && customBg.dataUrl);
         return await window.html2canvas(el, {
-          backgroundColor: '#090d16',
+          backgroundColor: useTransparentBg ? null : tp.bgBase,
           scale: 2,
           useCORS: true,
           logging: false,
           scrollX: 0,
           scrollY: -window.scrollY,
           onclone: (clonedDoc) => {
+            clonedDoc.querySelectorAll('.panel, header').forEach((p) => {
+              p.style.backdropFilter = 'none';
+            });
             // Fix html2canvas vertical clipping on Japanese text inside Tailwind .truncate (overflow: hidden)
             clonedDoc.querySelectorAll('.truncate').forEach((node) => {
               node.classList.remove('truncate');
@@ -1633,9 +2106,11 @@
         const out = document.createElement('canvas');
         out.width = maxWidth + pad * 2;
         out.height = totalHeight + pad * 2 + footerH;
+        const tp = getActiveThemePalette();
         const ctx = out.getContext('2d');
-        ctx.fillStyle = '#090d16';
+        ctx.fillStyle = tp.bgBase;
         ctx.fillRect(0, 0, out.width, out.height);
+        await drawCustomBgOnCanvas(ctx, out.width, out.height);
 
         let y = pad;
         for (const c of canvases) {
@@ -1646,7 +2121,7 @@
 
         // Subtle divider + share footer (auto current URL & free-to-use note)
         const divY = pad + totalHeight + 18;
-        ctx.strokeStyle = '#1f2937';
+        ctx.strokeStyle = tp.panelBorder;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(pad, divY);
@@ -1664,7 +2139,7 @@
           ? (window.location.origin + window.location.pathname)
           : 'hafuri-lab.github.io/nikke-kasumo-log/';
         ctx.font = `700 ${fontBase + 2}px "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif`;
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = tp.accent;
         ctx.fillText(appUrl, out.width / 2, divY + 56);
 
         out.toBlob((blob) => {
@@ -1685,7 +2160,8 @@
         wrap.style.top = `${window.scrollY}px`;
         wrap.style.width = `${targetWidth}px`;
         wrap.style.boxSizing = 'border-box';
-        wrap.style.backgroundColor = '#090d16';
+        const useTransparentBg = Boolean(customBg.includeInExport && customBg.dataUrl);
+        wrap.style.backgroundColor = useTransparentBg ? 'transparent' : getActiveThemePalette().bgBase;
         const clone = calEl.cloneNode(true);
         clone.style.width = '100%';
         clone.style.maxWidth = '100%';
@@ -1755,9 +2231,11 @@
         const out = document.createElement('canvas');
         out.width = W;
         out.height = H;
+        const tp = getActiveThemePalette();
         const ctx = out.getContext('2d');
-        ctx.fillStyle = '#090d16';
+        ctx.fillStyle = tp.bgBase;
         ctx.fillRect(0, 0, W, H);
+        await drawCustomBgOnCanvas(ctx, W, H);
 
         // Draw top strip
         ctx.drawImage(cStrip, pad, pad, innerW, stripH);
@@ -1774,7 +2252,7 @@
 
         // Share footer
         const divY = H - pad - footerH;
-        ctx.strokeStyle = '#1f2937';
+        ctx.strokeStyle = tp.panelBorder;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(pad, divY);
@@ -1791,7 +2269,7 @@
           ? (window.location.origin + window.location.pathname)
           : 'hafuri-lab.github.io/nikke-kasumo-log/';
         ctx.font = '700 24px "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif';
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = tp.accent;
         ctx.fillText(appUrl, W / 2, divY + 62);
 
         out.toBlob((blob) => {
@@ -2119,11 +2597,108 @@
           closeConfirmModal();
           if (typeof fn === 'function') fn();
         });
+        // Theme color selector
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const theme = btn.dataset.themeId;
+            userPrefs.theme = theme;
+            savePrefs();
+            applyTheme(theme);
+            showToast(`テーマを変更しました (${btn.textContent.trim()})`);
+          });
+        });
+
+        // Custom local background image controls
+        const bgInput = document.getElementById('inputBgImage');
+        if (bgInput) {
+          bgInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+              const dataUrl = await compressImageFile(file);
+              customBg.dataUrl = dataUrl;
+              if (saveCustomBg()) {
+                applyCustomBg();
+                showToast('背景画像を設定しました（この端末のみ保存）');
+              }
+            } catch (err) {
+              showToast('画像の読み込みに失敗しました', 'error');
+            } finally {
+              bgInput.value = '';
+            }
+          });
+        }
+        const btnClearBg = document.getElementById('btnClearBgImage');
+        if (btnClearBg) {
+          btnClearBg.addEventListener('click', () => {
+            customBg.dataUrl = '';
+            saveCustomBg();
+            applyCustomBg();
+            showToast('背景画像を解除しました');
+          });
+        }
+        document.querySelectorAll('.bg-fit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            customBg.fit = btn.dataset.bgFit === 'cover' ? 'cover' : 'contain';
+            saveCustomBg();
+            applyCustomBg();
+          });
+        });
+        const rangeSc = document.getElementById('rangeBgScale');
+        if (rangeSc) {
+          rangeSc.addEventListener('input', () => {
+            customBg.scale = Number(rangeSc.value);
+            applyCustomBg();
+          });
+          rangeSc.addEventListener('change', saveCustomBg);
+        }
+        const rangePx = document.getElementById('rangeBgPosX');
+        if (rangePx) {
+          rangePx.addEventListener('input', () => {
+            customBg.posX = Number(rangePx.value);
+            applyCustomBg();
+          });
+          rangePx.addEventListener('change', saveCustomBg);
+        }
+        const rangePy = document.getElementById('rangeBgPosY');
+        if (rangePy) {
+          rangePy.addEventListener('input', () => {
+            customBg.posY = Number(rangePy.value);
+            applyCustomBg();
+          });
+          rangePy.addEventListener('change', saveCustomBg);
+        }
+        const rangeOp = document.getElementById('rangeBgOpacity');
+        if (rangeOp) {
+          rangeOp.addEventListener('input', () => {
+            customBg.opacity = Number(rangeOp.value);
+            applyCustomBg();
+          });
+          rangeOp.addEventListener('change', saveCustomBg);
+        }
+        const rangeBl = document.getElementById('rangeBgBlur');
+        if (rangeBl) {
+          rangeBl.addEventListener('input', () => {
+            customBg.blur = Number(rangeBl.value);
+            applyCustomBg();
+          });
+          rangeBl.addEventListener('change', saveCustomBg);
+        }
+        const chkExp = document.getElementById('chkExportBg');
+        if (chkExp) {
+          chkExp.addEventListener('change', () => {
+            customBg.includeInExport = chkExp.checked;
+            saveCustomBg();
+          });
+        }
       }
 
       // Init
       function init() {
         loadPrefs();
+        applyTheme(userPrefs.theme || 'default');
+        loadCustomBg();
+        applyCustomBg();
         loadRecords();
         buildQuickButtons();
         bindEvents();
